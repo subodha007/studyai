@@ -1,0 +1,18 @@
+{% extends 'core/base.html' %}
+{% block title %}Live Classes{% endblock %}
+{% block content %}
+<div class="page-header fade-up"><h1 class="page-title">Live Classes</h1></div>
+{% if classes %}
+<div class="grid-3 fade-up">
+{% for c in classes %}
+<div class="card">
+    <h4 style="font-weight:600;margin-bottom:6px;">{{ c.title }}</h4>
+    <p style="color:var(--text-muted);font-size:.82rem;margin-bottom:10px;">{{ c.scheduled_at|date:"M d, Y · H:i" }}</p>
+    <a href="{{ c.meet_link }}" target="_blank" class="btn btn-primary btn-sm"><i class="ti ti-video"></i> Join</a>
+</div>
+{% endfor %}
+</div>
+{% else %}
+<div class="card" style="text-align:center;padding:48px;"><p style="color:var(--text-muted);">No upcoming live classes.</p></div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends 'core/base.html' %}
+{% block title %}Create Playlist{% endblock %}
+{% block content %}
+<div class="page-header fade-up">
+    <div><h1 class="page-title">Playlists</h1></div>
+</div>
+
+<div class="card glass-panel fade-up" style="max-width:500px;margin-bottom:24px;">
+    <h3 style="font-size:1rem;font-weight:700;margin-bottom:14px;">Create New Playlist</h3>
+    <form method="post">{% csrf_token %}{{ form.as_p }}<button type="submit" class="btn btn-primary">Create Playlist</button></form>
+</div>
+
+{% for pl in playlists %}
+<div class="card fade-up" style="margin-bottom:16px;">
+    <h4 style="font-weight:600;margin-bottom:8px;">{{ pl.title }}</h4>
+    <p style="color:var(--text-muted);font-size:.85rem;">{{ pl.items.count }} video{{ pl.items.count|pluralize }}</p>
+</div>
+{% endfor %}
+{% endblock %}

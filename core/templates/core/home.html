@@ -1,0 +1,81 @@
+{% extends 'core/base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-header fade-up">
+    <div>
+        <h1 class="page-title">Welcome back, {{ user.first_name|default:user.username }}! 👋</h1>
+        <p class="page-subtitle">Here's your learning overview</p>
+    </div>
+    {% if user.profile.is_teacher %}
+    <a href="{% url 'teacher_dashboard' %}" class="btn btn-primary"><i class="ti ti-player-play"></i> My Channel</a>
+    {% else %}
+    <a href="{% url 'student_dashboard' %}" class="btn btn-primary"><i class="ti ti-player-play"></i> Browse Videos</a>
+    {% endif %}
+</div>
+
+<!-- Stats Row -->
+<div class="grid-4 fade-up" style="margin-bottom:28px;">
+    <div class="card" style="padding:20px;text-align:center;">
+        <div style="font-size:2rem;font-weight:800;color:var(--primary);">{{ total_sessions|default:"0" }}</div>
+        <div style="color:var(--text-muted);font-size:.85rem;margin-top:4px;">Study Sessions</div>
+    </div>
+    <div class="card" style="padding:20px;text-align:center;">
+        <div style="font-size:2rem;font-weight:800;color:var(--success);">{{ total_minutes|default:"0" }}</div>
+        <div style="color:var(--text-muted);font-size:.85rem;margin-top:4px;">Minutes Studied</div>
+    </div>
+    <div class="card" style="padding:20px;text-align:center;">
+        <div style="font-size:2rem;font-weight:800;color:var(--accent);">{{ subjects_count|default:"0" }}</div>
+        <div style="color:var(--text-muted);font-size:.85rem;margin-top:4px;">Subjects</div>
+    </div>
+    <div class="card" style="padding:20px;text-align:center;">
+        <div style="font-size:2rem;font-weight:800;color:var(--warning);">{{ quizzes_taken|default:"0" }}</div>
+        <div style="color:var(--text-muted);font-size:.85rem;margin-top:4px;">Quizzes Taken</div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<h3 style="font-size:1rem;font-weight:700;margin-bottom:14px;" class="fade-up">Quick Actions</h3>
+<div class="grid-3 fade-up" style="margin-bottom:28px;">
+    <a href="{% url 'chatbot' %}" class="card" style="padding:20px;text-decoration:none;display:flex;align-items:center;gap:14px;transition:all .2s;" onmouseover="this.style.borderColor='var(--primary)'" onmouseout="this.style.borderColor='var(--border-color)'">
+        <div style="width:48px;height:48px;background:rgba(59,130,246,.15);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;color:var(--primary);flex-shrink:0;"><i class="ti ti-robot"></i></div>
+        <div><div style="font-weight:600;margin-bottom:2px;">AI Tutor</div><div style="color:var(--text-muted);font-size:.8rem;">Ask anything</div></div>
+    </a>
+
+    <a href="{% url 'quiz_game' %}" class="card" style="padding:20px;text-decoration:none;display:flex;align-items:center;gap:14px;transition:all .2s;" onmouseover="this.style.borderColor='var(--warning)'" onmouseout="this.style.borderColor='var(--border-color)'">
+        <div style="width:48px;height:48px;background:rgba(245,158,11,.15);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;color:var(--warning);flex-shrink:0;"><i class="ti ti-device-gamepad"></i></div>
+        <div><div style="font-weight:600;margin-bottom:2px;">Quiz Game</div><div style="color:var(--text-muted);font-size:.8rem;">Test your knowledge</div></div>
+    </a>
+    <a href="{% url 'notes_list' %}" class="card" style="padding:20px;text-decoration:none;display:flex;align-items:center;gap:14px;transition:all .2s;" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--border-color)'">
+        <div style="width:48px;height:48px;background:rgba(139,92,246,.15);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;color:var(--accent);flex-shrink:0;"><i class="ti ti-notebook"></i></div>
+        <div><div style="font-weight:600;margin-bottom:2px;">Notes</div><div style="color:var(--text-muted);font-size:.8rem;">Learning journal</div></div>
+    </a>
+    {% if user.profile.is_teacher %}
+    <a href="{% url 'upload_video' %}" class="card" style="padding:20px;text-decoration:none;display:flex;align-items:center;gap:14px;transition:all .2s;" onmouseover="this.style.borderColor='#ec4899'" onmouseout="this.style.borderColor='var(--border-color)'">
+        <div style="width:48px;height:48px;background:rgba(236,72,153,.15);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;color:#ec4899;flex-shrink:0;"><i class="ti ti-upload"></i></div>
+        <div><div style="font-weight:600;margin-bottom:2px;">Upload Video</div><div style="color:var(--text-muted);font-size:.8rem;">Share content</div></div>
+    </a>
+    {% else %}
+    <a href="{% url 'browse_videos' %}" class="card" style="padding:20px;text-decoration:none;display:flex;align-items:center;gap:14px;transition:all .2s;" onmouseover="this.style.borderColor='#ec4899'" onmouseout="this.style.borderColor='var(--border-color)'">
+        <div style="width:48px;height:48px;background:rgba(236,72,153,.15);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;color:#ec4899;flex-shrink:0;"><i class="ti ti-player-play"></i></div>
+        <div><div style="font-weight:600;margin-bottom:2px;">Browse Videos</div><div style="color:var(--text-muted);font-size:.8rem;">EduStream</div></div>
+    </a>
+    {% endif %}
+    <a href="{% url 'subjects' %}" class="card" style="padding:20px;text-decoration:none;display:flex;align-items:center;gap:14px;transition:all .2s;" onmouseover="this.style.borderColor='var(--primary)'" onmouseout="this.style.borderColor='var(--border-color)'">
+        <div style="width:48px;height:48px;background:rgba(59,130,246,.15);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;color:var(--primary);flex-shrink:0;"><i class="ti ti-books"></i></div>
+        <div><div style="font-weight:600;margin-bottom:2px;">Subjects</div><div style="color:var(--text-muted);font-size:.8rem;">Manage courses</div></div>
+    </a>
+</div>
+
+<!-- Recent sessions -->
+{% if recent_sessions %}
+<h3 style="font-size:1rem;font-weight:700;margin-bottom:14px;" class="fade-up">Recent Study Sessions</h3>
+<div class="card fade-up">
+    {% for s in recent_sessions %}
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border-color);">
+        <div style="font-size:.9rem;">{{ s.subject.name }}</div>
+        <div style="font-size:.85rem;color:var(--text-muted);">{{ s.duration_minutes }} min · {{ s.date }}</div>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

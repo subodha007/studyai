@@ -1,0 +1,57 @@
+{% extends 'core/base.html' %}
+{% block title %}Note — {{ topic.title }}{% endblock %}
+{% block breadcrumb %}Notes › {{ topic.title|truncatechars:30 }}{% endblock %}
+{% block content %}
+<div class="page-header fade-up">
+    <div>
+        <h1 class="page-title">{{ topic.title }}</h1>
+        <p class="page-subtitle">{{ entries.count }} entr{{ entries.count|pluralize:"y,ies" }} · Updated {{ topic.updated_at|date:"M d, Y" }}</p>
+    </div>
+    <div style="display:flex;gap:10px;">
+        <a href="{% url 'note_create_entry' topic.id %}" class="btn btn-primary"><i class="ti ti-plus"></i> Add Entry</a>
+        <form method="post" action="{% url 'note_delete_topic' topic.id %}" onsubmit="return confirm('Delete entire topic?')">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger"><i class="ti ti-trash"></i> Delete Topic</button>
+        </form>
+    </div>
+</div>
+
+{% if entries %}
+<div style="display:flex;flex-direction:column;gap:20px;" class="fade-up">
+    {% for entry in entries %}
+    <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;">
+            <div>
+                <h3 style="font-weight:600;font-size:1rem;margin-bottom:4px;">{{ entry.title|default:"Untitled Entry" }}</h3>
+                <span style="font-size:.75rem;color:var(--text-muted);">{{ entry.created_at|date:"M d, Y · H:i" }}</span>
+            </div>
+            <div style="display:flex;gap:8px;">
+                <a href="{% url 'note_edit_entry' entry.id %}" class="btn btn-outline btn-sm"><i class="ti ti-edit"></i></a>
+                <form method="post" action="{% url 'note_delete_entry' entry.id %}" onsubmit="return confirm('Delete this entry?')" style="display:inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger btn-sm"><i class="ti ti-trash"></i></button>
+                </form>
+            </div>
+        </div>
+        <div style="white-space:pre-wrap;line-height:1.7;font-size:.92rem;color:var(--text-main);">{{ entry.content }}</div>
+        {% if entry.attached_image %}
+        <img src="{{ entry.attached_image.url }}" style="max-width:100%;border-radius:10px;margin-top:12px;" alt="Note image">
+        {% endif %}
+        {% if entry.content_after_image %}
+        <div style="white-space:pre-wrap;line-height:1.7;font-size:.92rem;margin-top:12px;color:var(--text-main);">{{ entry.content_after_image }}</div>
+        {% endif %}
+        {% if entry.attached_file %}
+        <a href="{{ entry.attached_file.url }}" target="_blank" class="btn btn-outline btn-sm" style="margin-top:12px;">
+            <i class="ti ti-download"></i> Download File
+        </a>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="card fade-up" style="text-align:center;padding:48px;">
+    <i class="ti ti-file-text" style="font-size:3rem;color:var(--text-muted);display:block;margin-bottom:12px;"></i>
+    <p style="color:var(--text-muted);">No entries yet. <a href="{% url 'note_create_entry' topic.id %}" style="color:var(--primary);">Add your first entry →</a></p>
+</div>
+{% endif %}
+{% endblock %}

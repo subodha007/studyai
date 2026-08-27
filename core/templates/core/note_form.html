@@ -1,0 +1,115 @@
+{% extends 'core/base.html' %}
+{% block title %}{% if type == 'topic' %}New Topic{% elif type == 'edit_entry' %}Edit Entry{% else %}New Entry{% endif %}{% endblock %}
+{% block content %}
+<div class="page-header fade-up">
+    {% if type == 'topic' %}
+        <div><h1 class="page-title">New Topic</h1><p class="page-subtitle">Create a new note topic</p></div>
+        <a href="{% url 'notes_list' %}" class="btn btn-outline"><i class="ti ti-arrow-left"></i> Back</a>
+    {% elif type == 'edit_entry' %}
+        <div><h1 class="page-title">Edit Entry</h1><p class="page-subtitle">{{ entry.topic.title }}</p></div>
+        <a href="{% url 'note_detail' entry.topic.id %}" class="btn btn-outline"><i class="ti ti-arrow-left"></i> Back</a>
+    {% else %}
+        <div><h1 class="page-title">New Entry</h1><p class="page-subtitle">{{ topic.title }}</p></div>
+        <a href="{% url 'note_detail' topic.id %}" class="btn btn-outline"><i class="ti ti-arrow-left"></i> Back</a>
+    {% endif %}
+</div>
+
+<div class="card glass-panel fade-up" style="max-width:720px;">
+    <form method="post" enctype="multipart/form-data" id="note-form">
+        {% csrf_token %}
+
+        {% if type == 'topic' %}
+        <div class="form-group">
+            <label class="form-label">Topic Title *</label>
+            <input type="text" name="title" class="form-control" placeholder="e.g. Chapter 1 — Introduction" required autofocus>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">
+            <i class="ti ti-plus"></i> Create Topic
+        </button>
+
+        {% elif type == 'entry' %}
+        <div class="form-group">
+            <label class="form-label">Entry Title</label>
+            <input type="text" name="title" class="form-control" placeholder="Optional title...">
+        </div>
+        <div class="form-group">
+            <label class="form-label">Content</label>
+            <textarea name="content" id="id_content" class="form-control" rows="8" placeholder="Write your notes here..." style="resize:vertical;font-family:inherit;line-height:1.6;"></textarea>
+        </div>
+        <div class="form-group">
+            <label class="form-label">Attach Image</label>
+            <input type="file" name="attached_image" id="id_image" class="form-control" accept="image/*">
+        </div>
+        <div class="form-group">
+            <label class="form-label">Content After Image</label>
+            <textarea name="content_after_image" class="form-control" rows="4" placeholder="Continue writing after the image..." style="resize:vertical;font-family:inherit;line-height:1.6;"></textarea>
+        </div>
+        <div class="form-group">
+            <label class="form-label">Attach File (PDF, Doc...)</label>
+            <input type="file" name="attached_file" id="id_file" class="form-control">
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">
+            <i class="ti ti-device-floppy"></i> Save Entry
+        </button>
+
+        {% elif type == 'edit_entry' %}
+        <div class="form-group">
+            <label class="form-label">Title</label>
+            <input type="text" name="title" class="form-control" value="{{ entry.title }}" placeholder="Optional title...">
+        </div>
+        <div class="form-group">
+            <label class="form-label">Content</label>
+            <textarea name="content" id="id_content" class="form-control" rows="8" style="resize:vertical;font-family:inherit;line-height:1.6;">{{ entry.content }}</textarea>
+        </div>
+        {% if entry.attached_image %}
+        <div style="margin-bottom:12px;"><img src="{{ entry.attached_image.url }}" style="max-height:120px;border-radius:8px;" alt="Current image"></div>
+        {% endif %}
+        <div class="form-group">
+            <label class="form-label">Replace Image</label>
+            <input type="file" name="attached_image" id="id_image" class="form-control" accept="image/*">
+        </div>
+        <div class="form-group">
+            <label class="form-label">Content After Image</label>
+            <textarea name="content_after_image" class="form-control" rows="4" style="resize:vertical;font-family:inherit;line-height:1.6;">{{ entry.content_after_image }}</textarea>
+        </div>
+        <div class="form-group">
+            <label class="form-label">Replace File</label>
+            <input type="file" name="attached_file" id="id_file" class="form-control">
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">
+            <i class="ti ti-device-floppy"></i> Update Entry
+        </button>
+        {% endif %}
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const form = document.getElementById("note-form");
+    if (!form) return;
+    
+    form.addEventListener("submit", function(e) {
+        const contentInput = document.getElementById("id_content");
+        const imageInput = document.getElementById("id_image");
+        const fileInput = document.getElementById("id_file");
+        
+        // Only run validation for entry/edit templates
+        if (contentInput || imageInput || fileInput) {
+            const hasContent = contentInput && contentInput.value.trim().length > 0;
+            const hasImage = imageInput && imageInput.files.length > 0;
+            const hasFile = fileInput && fileInput.files.length > 0;
+            
+            // Check if there was already an image/file when editing
+            const isEditingHasImage = document.querySelector('img[alt="Current image"]') !== null;
+            
+            if (!hasContent && !hasImage && !hasFile && !isEditingHasImage) {
+                e.preventDefault();
+                alert("Please provide some text content, an image, or a file to save this entry.");
+            }
+        }
+    });
+});
+</script>
+{% endblock %}

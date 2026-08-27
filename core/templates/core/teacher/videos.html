@@ -1,0 +1,54 @@
+{% extends 'core/base.html' %}
+{% block title %}Manage Videos{% endblock %}
+{% block content %}
+<div class="page-header fade-up">
+    <div><h1 class="page-title">Manage Content</h1><p class="page-subtitle">All your uploaded videos</p></div>
+    <a href="{% url 'upload_video' %}" class="btn btn-primary"><i class="ti ti-upload"></i> Upload New</a>
+</div>
+
+<div class="card fade-up">
+    {% if videos %}
+    <table style="width:100%;border-collapse:collapse;">
+        <thead>
+            <tr style="border-bottom:1px solid var(--border-color);text-align:left;">
+                <th style="padding:12px;font-size:.85rem;color:var(--text-muted);font-weight:600;">Video</th>
+                <th style="padding:12px;font-size:.85rem;color:var(--text-muted);font-weight:600;">Subject</th>
+                <th style="padding:12px;font-size:.85rem;color:var(--text-muted);font-weight:600;">Views</th>
+                <th style="padding:12px;font-size:.85rem;color:var(--text-muted);font-weight:600;">Likes</th>
+                <th style="padding:12px;font-size:.85rem;color:var(--text-muted);font-weight:600;">Date</th>
+                <th style="padding:12px;font-size:.85rem;color:var(--text-muted);font-weight:600;">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for v in videos %}
+            <tr style="border-bottom:1px solid var(--border-color);" onmouseover="this.style.background='var(--hover-bg)'" onmouseout="this.style.background='none'">
+                <td style="padding:12px;">
+                    <div style="display:flex;align-items:center;gap:10px;">
+                        <div style="width:64px;height:36px;background:#0f172a;border-radius:6px;overflow:hidden;flex-shrink:0;">
+                            {% if v.thumbnail %}<img src="{{ v.thumbnail.url }}" style="width:100%;height:100%;object-fit:cover;">{% endif %}
+                        </div>
+                        <span style="font-size:.88rem;font-weight:500;">{{ v.title|truncatechars:40 }}</span>
+                    </div>
+                </td>
+                <td style="padding:12px;font-size:.85rem;color:var(--text-muted);">{{ v.subject.name|default:"—" }}</td>
+                <td style="padding:12px;font-size:.85rem;">{{ v.views_count }}</td>
+                <td style="padding:12px;font-size:.85rem;">{{ v.likes_count }}</td>
+                <td style="padding:12px;font-size:.85rem;color:var(--text-muted);">{{ v.created_at|date:"M d, Y" }}</td>
+                <td style="padding:12px;">
+                    <form method="post" action="{% url 'delete_video' v.id %}" style="display:inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Delete this video?')"><i class="ti ti-trash"></i></button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div style="text-align:center;padding:60px;">
+        <i class="ti ti-video-off" style="font-size:3rem;color:var(--text-muted);display:block;margin-bottom:12px;"></i>
+        <p style="color:var(--text-muted);">No videos uploaded yet. <a href="{% url 'upload_video' %}" style="color:var(--primary);">Upload your first video →</a></p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

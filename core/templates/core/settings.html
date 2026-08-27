@@ -1,0 +1,163 @@
+{% extends 'core/base.html' %}
+{% block content %}
+<style>
+    .settings-container {
+        max-width: 800px;
+        margin: 0 auto;
+        animation: fadeUp 0.6s ease-out;
+    }
+    
+    .settings-header {
+        margin-bottom: 2rem;
+    }
+    
+    .settings-header h1 {
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+    
+    .settings-header p {
+        color: var(--text-muted);
+    }
+
+    .settings-card {
+        background: rgba(30, 41, 59, 0.4);
+        backdrop-filter: blur(12px);
+        border: 1px solid var(--border-color);
+        border-radius: 1.5rem;
+        padding: 2.5rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+    }
+    
+    .settings-section-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        margin-bottom: 1.5rem;
+        padding-bottom: 0.75rem;
+        border-bottom: 1px solid var(--border-color);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .setting-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1rem 0;
+        border-bottom: 1px dashed rgba(255,255,255,0.05);
+    }
+    
+    .setting-item:last-child {
+        border-bottom: none;
+    }
+    
+    .setting-info {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+    }
+    
+    .setting-title {
+        font-weight: 500;
+        font-size: 1rem;
+    }
+    
+    .setting-desc {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+    }
+    
+    /* Toggle Switch */
+    .switch {
+        position: relative;
+        display: inline-block;
+        width: 50px;
+        height: 28px;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+        position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
+        background-color: rgba(0,0,0,0.4);
+        transition: .4s;
+        border-radius: 34px;
+        border: 1px solid rgba(255,255,255,0.1);
+    }
+    .slider:before {
+        position: absolute; content: ""; height: 20px; width: 20px;
+        left: 4px; bottom: 3px;
+        background-color: white;
+        transition: .4s;
+        border-radius: 50%;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+    input:checked + .slider { background-color: var(--primary); }
+    input:checked + .slider:before { transform: translateX(20px); }
+
+</style>
+
+<div class="settings-container">
+    <div class="settings-header">
+        <h1>Settings</h1>
+        <p>Manage your account preferences and application settings.</p>
+    </div>
+
+    <div class="settings-card">
+        <h2 class="settings-section-title">
+            <i class="ti ti-user-circle"></i> Profile Data
+        </h2>
+        <div class="setting-item">
+            <div class="setting-info">
+                <div class="setting-title">Update Your Bio and Avatar</div>
+                <div class="setting-desc">Keep your public profile up to date.</div>
+            </div>
+            <a href="{% url 'profile' %}" class="btn btn-primary" style="text-decoration:none;">Go to Profile</a>
+        </div>
+        <div class="setting-item">
+            <div class="setting-info">
+                <div class="setting-title">Change Password</div>
+                <div class="setting-desc">You will be redirected to password reset.</div>
+            </div>
+            <a href="{% url 'forgot_password' %}" class="btn btn-outline" style="text-decoration:none;">Change Password</a>
+        </div>
+    </div>
+
+    <div class="settings-card">
+        <h2 class="settings-section-title">
+            <i class="ti ti-adjustments"></i> App Preferences
+        </h2>
+        <div class="setting-item">
+            <div class="setting-info">
+                <div class="setting-title">AI Assistant Autoplay</div>
+                <div class="setting-desc">Instantly play AI voice responses when generated.</div>
+            </div>
+            <label class="switch">
+                <input type="checkbox">
+                <span class="slider"></span>
+            </label>
+        </div>
+        <div class="setting-item">
+            <div class="setting-info">
+                <div class="setting-title">Weekly Progress Emails</div>
+                <div class="setting-desc">Receive a summary of your study sessions.</div>
+            </div>
+            <label class="switch">
+                <input type="checkbox" checked>
+                <span class="slider"></span>
+            </label>
+        </div>
+        <div class="setting-item">
+            <div class="setting-info">
+                <div class="setting-title">Dark Mode</div>
+                <div class="setting-desc">Our default aesthetic is dark, but you can toggle this.</div>
+            </div>
+            <label class="switch">
+                <input type="checkbox" checked disabled title="Dark mode is currently enforced for aesthetics.">
+                <span class="slider"></span>
+            </label>
+        </div>
+    </div>
+</div>
+{% endblock %}

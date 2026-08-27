@@ -1,0 +1,44 @@
+{% extends 'core/base.html' %}
+{% block title %}Quizzes{% endblock %}
+{% block breadcrumb %}Quizzes{% endblock %}
+{% block content %}
+<div class="page-header fade-up">
+    <div>
+        <h1 class="page-title">Quizzes</h1>
+        <p class="page-subtitle">Test your knowledge across subjects</p>
+    </div>
+    <a href="{% url 'quiz_game' %}" class="btn btn-primary"><i class="ti ti-device-gamepad"></i> Quiz Game</a>
+</div>
+
+{% if quizzes %}
+<div class="grid-3 fade-up">
+    {% for quiz in quizzes %}
+    <a href="{% url 'take_quiz' quiz.id %}" class="card" style="text-decoration:none;transition:all .2s;" onmouseover="this.style.borderColor='var(--primary)'" onmouseout="this.style.borderColor='var(--border-color)'">
+        <div style="display:flex;align-items:center;gap:14px;margin-bottom:12px;">
+            <div style="width:48px;height:48px;background:rgba(59,130,246,.15);border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:1.4rem;color:var(--primary);">
+                <i class="ti ti-checkup-list"></i>
+            </div>
+            <div>
+                <div style="font-weight:600;font-size:.95rem;color:var(--text-main);">{{ quiz.title|truncatechars:50 }}</div>
+                <div style="font-size:.78rem;color:var(--text-muted);">{{ quiz.subject.name }}</div>
+            </div>
+        </div>
+        <div style="display:flex;gap:10px;font-size:.78rem;color:var(--text-muted);">
+            <span><i class="ti ti-help-circle"></i> {{ quiz.questions.count }} question{{ quiz.questions.count|pluralize }}</span>
+            <span style="margin-left:auto;"><i class="ti ti-calendar"></i> {{ quiz.created_at|date:"M d" }}</span>
+        </div>
+        <div style="margin-top:12px;">
+            <span class="btn btn-primary btn-sm" style="width:100%;justify-content:center;"><i class="ti ti-player-play"></i> Start Quiz</span>
+        </div>
+    </a>
+    {% endfor %}
+</div>
+{% else %}
+<div class="card fade-up" style="text-align:center;padding:60px;">
+    <i class="ti ti-checkup-list" style="font-size:3rem;color:var(--text-muted);display:block;margin-bottom:16px;"></i>
+    <h3 style="font-weight:600;margin-bottom:8px;">No Quizzes Yet</h3>
+    <p style="color:var(--text-muted);margin-bottom:20px;">Add a subject with a YouTube URL to auto-generate AI quizzes.</p>
+    <a href="{% url 'subjects' %}" class="btn btn-primary" style="display:inline-flex;"><i class="ti ti-plus"></i> Add Subject</a>
+</div>
+{% endif %}
+{% endblock %}

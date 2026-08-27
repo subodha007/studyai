@@ -1,0 +1,256 @@
+{% extends 'core/base.html' %}
+{% block content %}
+<style>
+    .timer-container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: calc(100vh - 120px);
+        animation: fadeIn 0.8s ease-out;
+    }
+
+    .timer-card {
+        background: rgba(30, 41, 59, 0.7);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 2rem;
+        padding: 4rem 3rem;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255,255,255,0.1);
+        text-align: center;
+        width: 100%;
+        max-width: 480px;
+    }
+
+    .subject-select {
+        background: rgba(0, 0, 0, 0.3);
+        border: 1px solid rgba(255,255,255,0.1);
+        color: white;
+        padding: 0.8rem 1.5rem;
+        border-radius: 1rem;
+        font-size: 1.1rem;
+        width: 100%;
+        margin-bottom: 2.5rem;
+        appearance: none;
+        outline: none;
+        transition: border-color 0.3s;
+    }
+    .subject-select:focus {
+        border-color: #6366f1;
+    }
+    .subject-select option {
+        background: #1e293b;
+        color: white;
+    }
+
+    .time-display {
+        font-size: 6rem;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+        line-height: 1;
+        margin-bottom: 2rem;
+        background: linear-gradient(135deg, #818cf8, #c084fc);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        text-shadow: 0 4px 20px rgba(99, 102, 241, 0.4);
+    }
+
+    .controls {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        margin-bottom: 2rem;
+    }
+
+    .btn-timer {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        border: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        color: white;
+    }
+
+    .btn-play {
+        background: linear-gradient(135deg, #10b981, #059669);
+        box-shadow: 0 10px 20px -10px #10b981;
+    }
+    .btn-play:hover { transform: scale(1.1); box-shadow: 0 15px 25px -10px #10b981; }
+
+    .btn-pause {
+        background: linear-gradient(135deg, #f59e0b, #d97706);
+        box-shadow: 0 10px 20px -10px #f59e0b;
+    }
+    .btn-pause:hover { transform: scale(1.1); box-shadow: 0 15px 25px -10px #f59e0b; }
+
+    .btn-stop {
+        background: linear-gradient(135deg, #ef4444, #dc2626);
+        box-shadow: 0 10px 20px -10px #ef4444;
+    }
+    .btn-stop:hover { transform: scale(1.1); box-shadow: 0 15px 25px -10px #ef4444; }
+
+    .btn-save {
+        background: linear-gradient(135deg, #6366f1, #4f46e5);
+        color: white;
+        border: none;
+        padding: 1rem 2rem;
+        border-radius: 1rem;
+        font-size: 1.1rem;
+        font-weight: 600;
+        width: 100%;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 10px 20px -10px rgba(99, 102, 241, 0.5);
+    }
+
+    .btn-save:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 15px 25px -10px rgba(99, 102, 241, 0.6);
+    }
+    .btn-save:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        transform: none;
+        box-shadow: none;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+</style>
+
+<div class="timer-container">
+    <div class="timer-card">
+        <select id="subject-select" class="subject-select">
+            <option value="" disabled selected>Select Subject to Study...</option>
+            {% for subject in subjects %}
+                <option value="{{ subject.id }}">{{ subject.name }}</option>
+            {% endfor %}
+        </select>
+
+        <div class="time-display" id="time-display">00:00:00</div>
+
+        <div class="controls">
+            <button class="btn-timer btn-play" id="btn-play" title="Start"><i class="ti ti-player-play-filled"></i></button>
+            <button class="btn-timer btn-pause" id="btn-pause" title="Pause" style="display:none;"><i class="ti ti-player-pause-filled"></i></button>
+            <button class="btn-timer btn-stop" id="btn-reset" title="Reset"><i class="ti ti-rotate-clockwise"></i></button>
+        </div>
+
+        <button class="btn-save" id="btn-save" disabled>Save Session</button>
+        <div id="save-status" style="margin-top: 1rem; font-size: 0.9rem; color: #10b981; display: none;">Session saved successfully! +XP</div>
+    </div>
+</div>
+
+<script>
+    let duration = 0; // in seconds
+    let timerInterval = null;
+    let isRunning = false;
+
+    const display = document.getElementById('time-display');
+    const playBtn = document.getElementById('btn-play');
+    const pauseBtn = document.getElementById('btn-pause');
+    const resetBtn = document.getElementById('btn-reset');
+    const saveBtn = document.getElementById('btn-save');
+    const subjectSelect = document.getElementById('subject-select');
+    const saveStatus = document.getElementById('save-status');
+
+    function formatTime(seconds) {
+        const h = Math.floor(seconds / 3600).toString().padStart(2, '0');
+        const m = Math.floor((seconds % 3600) / 60).toString().padStart(2, '0');
+        const s = (seconds % 60).toString().padStart(2, '0');
+        return `${h}:${m}:${s}`;
+    }
+
+    function updateDisplay() {
+        display.textContent = formatTime(duration);
+        if (duration > 60 && subjectSelect.value) {
+            saveBtn.disabled = false;
+        } else {
+            saveBtn.disabled = true;
+        }
+    }
+
+    function toggleTimer() {
+        if (!subjectSelect.value) {
+            alert("Please select a subject first!");
+            return;
+        }
+        
+        if (isRunning) {
+            clearInterval(timerInterval);
+            playBtn.style.display = 'flex';
+            pauseBtn.style.display = 'none';
+        } else {
+            timerInterval = setInterval(() => {
+                duration++;
+                updateDisplay();
+            }, 1000);
+            playBtn.style.display = 'none';
+            pauseBtn.style.display = 'flex';
+        }
+        isRunning = !isRunning;
+    }
+
+    function resetTimer() {
+        clearInterval(timerInterval);
+        isRunning = false;
+        duration = 0;
+        updateDisplay();
+        playBtn.style.display = 'flex';
+        pauseBtn.style.display = 'none';
+        saveStatus.style.display = 'none';
+    }
+
+    playBtn.addEventListener('click', toggleTimer);
+    pauseBtn.addEventListener('click', toggleTimer);
+    resetBtn.addEventListener('click', resetTimer);
+    subjectSelect.addEventListener('change', updateDisplay);
+
+    saveBtn.addEventListener('click', () => {
+        if (!subjectSelect.value || duration <= 0) return;
+        
+        saveBtn.disabled = true;
+        saveBtn.textContent = 'Saving...';
+        
+        // Pause timer if running
+        if (isRunning) toggleTimer();
+
+        fetch("{% url 'save_session' %}", {
+            method: "POST",
+            headers: {
+                "X-CSRFToken": "{{ csrf_token }}",
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                subject_id: subjectSelect.value,
+                duration: duration
+            })
+        })
+        .then(res => res.json())
+        .then(data => {
+            if(data.status === 'success') {
+                saveStatus.textContent = `Session saved successfully! +${data.xp} XP`;
+                saveStatus.style.display = 'block';
+                saveBtn.textContent = 'Save Session';
+                duration = 0;
+                updateDisplay();
+                setTimeout(() => { saveStatus.style.display = 'none'; }, 4000);
+            }
+        })
+        .catch(err => {
+            console.error(err);
+            saveBtn.disabled = false;
+            saveBtn.textContent = 'Save Session';
+            alert("Failed to save session");
+        });
+    });
+</script>
+{% endblock %}

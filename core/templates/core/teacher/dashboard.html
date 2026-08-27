@@ -1,0 +1,149 @@
+{% extends 'core/base.html' %}
+{% block title %}Teacher Dashboard — EduStream{% endblock %}
+{% block breadcrumb %}EduStream › Channel Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-header fade-up">
+    <div>
+        <h1 class="page-title">Channel Dashboard</h1>
+        <p class="page-subtitle">
+            {% if channel %}
+            Managing <strong>{{ channel.name }}</strong>
+            {% else %}
+            You don't have a channel yet
+            {% endif %}
+        </p>
+    </div>
+    <div style="display:flex;gap:10px;">
+        {% if channel %}
+        <a href="{% url 'upload_video' %}" class="btn btn-primary"><i class="ti ti-upload"></i> Upload Video</a>
+        {% endif %}
+        <a href="{% url 'create_channel' %}" class="btn btn-outline">
+            <i class="ti ti-broadcast"></i> {% if channel %}Edit Channel{% else %}Create Channel{% endif %}
+        </a>
+    </div>
+</div>
+
+{% if not channel %}
+<div class="card fade-up" style="text-align:center;padding:60px;">
+    <i class="ti ti-broadcast-off" style="font-size:3.5rem;color:var(--text-muted);display:block;margin-bottom:18px;"></i>
+    <h2 style="font-weight:700;margin-bottom:8px;">No Channel Yet</h2>
+    <p style="color:var(--text-muted);margin-bottom:24px;">Create your channel to start uploading videos and notes.</p>
+    <a href="{% url 'create_channel' %}" class="btn btn-primary" style="margin:0 auto;display:inline-flex;">
+        <i class="ti ti-plus"></i> Create Channel
+    </a>
+</div>
+{% else %}
+
+<!-- Channel Banner -->
+{% if channel.banner %}
+<div class="fade-up" style="border-radius:16px;overflow:hidden;margin-bottom:28px;height:120px;">
+    <img src="{{ channel.banner.url }}" alt="Banner" style="width:100%;height:100%;object-fit:cover;">
+</div>
+{% endif %}
+
+<!-- Stats -->
+<div class="grid-4 fade-up" style="margin-bottom:28px;">
+    <div class="card" style="padding:20px;text-align:center;">
+        <div style="font-size:2rem;font-weight:800;color:var(--primary);">{{ channel.video_count }}</div>
+        <div style="color:var(--text-muted);font-size:.85rem;margin-top:4px;"><i class="ti ti-video"></i> Videos</div>
+    </div>
+    <div class="card" style="padding:20px;text-align:center;">
+        <div style="font-size:2rem;font-weight:800;color:var(--success);">{{ channel.videos.all|length }}</div>
+        <div style="color:var(--text-muted);font-size:.85rem;margin-top:4px;"><i class="ti ti-eye"></i> Uploads</div>
+    </div>
+    <div class="card" style="padding:20px;text-align:center;">
+        <div style="font-size:2rem;font-weight:800;color:var(--danger);">{{ channel.notes.count }}</div>
+        <div style="color:var(--text-muted);font-size:.85rem;margin-top:4px;"><i class="ti ti-file"></i> Notes</div>
+    </div>
+    <div class="card" style="padding:20px;text-align:center;">
+        <div style="font-size:2rem;font-weight:800;color:var(--accent);">{{ channel.subscriber_count }}</div>
+        <div style="color:var(--text-muted);font-size:.85rem;margin-top:4px;"><i class="ti ti-users"></i> Subscribers</div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<h3 style="font-size:1rem;font-weight:700;margin-bottom:14px;" class="fade-up">Quick Actions</h3>
+<div class="grid-3 fade-up" style="margin-bottom:28px;">
+    <a href="{% url 'upload_video' %}" class="card" style="padding:20px;text-decoration:none;display:flex;align-items:center;gap:14px;transition:all .2s;" onmouseover="this.style.borderColor='var(--primary)'" onmouseout="this.style.borderColor='var(--border-color)'">
+        <div style="width:48px;height:48px;background:rgba(59,130,246,.15);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;color:var(--primary);flex-shrink:0;"><i class="ti ti-upload"></i></div>
+        <div><div style="font-weight:600;">Upload Video</div><div style="color:var(--text-muted);font-size:.8rem;">Share new content</div></div>
+    </a>
+    <a href="{% url 'upload_notes' %}" class="card" style="padding:20px;text-decoration:none;display:flex;align-items:center;gap:14px;transition:all .2s;" onmouseover="this.style.borderColor='var(--success)'" onmouseout="this.style.borderColor='var(--border-color)'">
+        <div style="width:48px;height:48px;background:rgba(16,185,129,.15);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;color:var(--success);flex-shrink:0;"><i class="ti ti-file-upload"></i></div>
+        <div><div style="font-weight:600;">Upload Notes</div><div style="color:var(--text-muted);font-size:.8rem;">Share PDF materials</div></div>
+    </a>
+    <a href="{% url 'teacher_videos' %}" class="card" style="padding:20px;text-decoration:none;display:flex;align-items:center;gap:14px;transition:all .2s;" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--border-color)'">
+        <div style="width:48px;height:48px;background:rgba(139,92,246,.15);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;color:var(--accent);flex-shrink:0;"><i class="ti ti-video"></i></div>
+        <div><div style="font-weight:600;">Manage Content</div><div style="color:var(--text-muted);font-size:.8rem;">Edit &amp; delete videos</div></div>
+    </a>
+    <a href="{% url 'teacher_playlists' %}" class="card" style="padding:20px;text-decoration:none;display:flex;align-items:center;gap:14px;transition:all .2s;" onmouseover="this.style.borderColor='#ec4899'" onmouseout="this.style.borderColor='var(--border-color)'">
+        <div style="width:48px;height:48px;background:rgba(236,72,153,.15);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;color:#ec4899;flex-shrink:0;"><i class="ti ti-playlist"></i></div>
+        <div><div style="font-weight:600;">Playlists</div><div style="color:var(--text-muted);font-size:.8rem;">Organize your content</div></div>
+    </a>
+    <a href="{% url 'create_channel' %}" class="card" style="padding:20px;text-decoration:none;display:flex;align-items:center;gap:14px;transition:all .2s;" onmouseover="this.style.borderColor='var(--warning)'" onmouseout="this.style.borderColor='var(--border-color)'">
+        <div style="width:48px;height:48px;background:rgba(245,158,11,.15);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;color:var(--warning);flex-shrink:0;"><i class="ti ti-broadcast"></i></div>
+        <div><div style="font-weight:600;">Channel Settings</div><div style="color:var(--text-muted);font-size:.8rem;">Edit banner &amp; name</div></div>
+    </a>
+    <a href="{% url 'teacher_live_classes' %}" class="card" style="padding:20px;text-decoration:none;display:flex;align-items:center;gap:14px;transition:all .2s;" onmouseover="this.style.borderColor='#06b6d4'" onmouseout="this.style.borderColor='var(--border-color)'">
+        <div style="width:48px;height:48px;background:rgba(6,182,212,.15);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;color:#06b6d4;flex-shrink:0;"><i class="ti ti-live-photo"></i></div>
+        <div><div style="font-weight:600;">Live Classes</div><div style="color:var(--text-muted);font-size:.8rem;">Schedule sessions</div></div>
+    </a>
+</div>
+
+<!-- Recent Videos -->
+{% if recent_videos %}
+<h3 style="font-size:1rem;font-weight:700;margin-bottom:14px;" class="fade-up">Recent Uploads</h3>
+<div class="card fade-up">
+    {% for v in recent_videos %}
+    <div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border-color);">
+        <div style="width:80px;height:45px;background:#0f172a;border-radius:6px;overflow:hidden;flex-shrink:0;">
+            {% if v.thumbnail %}<img src="{{ v.thumbnail.url }}" style="width:100%;height:100%;object-fit:cover;" alt="{{ v.title }}">
+            {% else %}<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#334155;"><i class="ti ti-player-play" style="font-size:.9rem;"></i></div>{% endif %}
+        </div>
+        <div style="flex:1;min-width:0;">
+            <div style="font-size:.9rem;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ v.title|truncatechars:55 }}</div>
+            <div style="font-size:.78rem;color:var(--text-muted);">
+                <i class="ti ti-eye"></i> {{ v.views_count }} &nbsp;·&nbsp;
+                <i class="ti ti-heart"></i> {{ v.likes_count }}
+                {% if v.subject %} &nbsp;·&nbsp; {{ v.subject.name }}{% endif %}
+            </div>
+        </div>
+        <div style="display:flex;gap:8px;flex-shrink:0;">
+            {% with share_url=request.scheme|add:"://"|add:request.get_host|add:"/edustream/watch/"|add:v.id|stringformat:"s"|add:"/" %}
+            <button onclick="navigator.clipboard.writeText('{{ share_url }}').then(()=>alert('Share link copied!'))" class="btn btn-outline btn-sm" title="Copy share link"><i class="ti ti-link"></i></button>
+            {% endwith %}
+            <form method="post" action="{% url 'delete_video' v.id %}" onsubmit="return confirm('Delete \"{{ v.title }}\"?')" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger btn-sm"><i class="ti ti-trash"></i></button>
+            </form>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- Recent Notes -->
+{% if recent_notes %}
+<h3 style="font-size:1rem;font-weight:700;margin-top:28px;margin-bottom:14px;" class="fade-up">Recent Notes</h3>
+<div class="card fade-up">
+    {% for n in recent_notes %}
+    <div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border-color);">
+        <div style="width:44px;height:44px;border-radius:10px;background:rgba(16,185,129,.1);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+            <i class="ti ti-file-type-pdf" style="color:var(--success);font-size:1.3rem;"></i>
+        </div>
+        <div style="flex:1;">
+            <div style="font-size:.9rem;font-weight:500;">{{ n.title }}</div>
+            <div style="font-size:.78rem;color:var(--text-muted);">{{ n.created_at|date:"M d, Y" }}{% if n.subject %} · {{ n.subject.name }}{% endif %}</div>
+        </div>
+        <form method="post" action="{% url 'delete_note' n.id %}" onsubmit="return confirm('Delete this note?')" style="display:inline;">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger btn-sm"><i class="ti ti-trash"></i></button>
+        </form>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+{% endif %}{# end if channel #}
+{% endblock %}

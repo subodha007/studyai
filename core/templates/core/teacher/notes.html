@@ -1,0 +1,41 @@
+{% extends 'core/base.html' %}
+{% block title %}Manage Notes{% endblock %}
+{% block breadcrumb %}EduStream › Manage Notes{% endblock %}
+{% block content %}
+<div class="page-header fade-up">
+    <div><h1 class="page-title">Notes Library</h1><p class="page-subtitle">Your uploaded PDFs and study materials</p></div>
+    <a href="{% url 'upload_notes' %}" class="btn btn-primary"><i class="ti ti-upload"></i> Upload Notes</a>
+</div>
+
+{% if notes %}
+<div class="card fade-up">
+    {% for n in notes %}
+    <div style="display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--border-color);">
+        <div style="width:44px;height:44px;border-radius:10px;background:rgba(16,185,129,.1);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+            <i class="ti ti-file-type-pdf" style="color:var(--success);font-size:1.3rem;"></i>
+        </div>
+        <div style="flex:1;min-width:0;">
+            <div style="font-weight:600;font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ n.title }}</div>
+            <div style="font-size:.75rem;color:var(--text-muted);">
+                {{ n.created_at|date:"M d, Y" }}
+                {% if n.subject %} · {{ n.subject.name }}{% endif %}
+                {% if n.topic %} › {{ n.topic.name }}{% endif %}
+            </div>
+        </div>
+        <div style="display:flex;gap:8px;flex-shrink:0;">
+            <a href="{{ n.pdf_file.url }}" target="_blank" class="btn btn-outline btn-sm"><i class="ti ti-eye"></i></a>
+            <form method="post" action="{% url 'delete_note' n.id %}" onsubmit="return confirm('Delete this note?')" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger btn-sm"><i class="ti ti-trash"></i></button>
+            </form>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="card fade-up" style="text-align:center;padding:60px;">
+    <i class="ti ti-file-off" style="font-size:3rem;color:var(--text-muted);display:block;margin-bottom:12px;"></i>
+    <p style="color:var(--text-muted);">No notes uploaded yet. <a href="{% url 'upload_notes' %}" style="color:var(--primary);">Upload your first PDF →</a></p>
+</div>
+{% endif %}
+{% endblock %}

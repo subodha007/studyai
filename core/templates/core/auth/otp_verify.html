@@ -1,0 +1,22 @@
+{% extends 'core/base.html' %}
+{% block title %}Verify OTP{% endblock %}
+{% block content %}
+<div style="min-height:calc(100vh-70px);display:flex;align-items:center;justify-content:center;padding:40px 20px;">
+<div style="width:100%;max-width:400px;">
+    <div style="text-align:center;margin-bottom:28px;">
+        <h1 style="font-size:1.6rem;font-weight:800;margin-bottom:6px;">Enter OTP</h1>
+        <p style="color:var(--text-muted);">Check your server terminal for the 6-digit code</p>
+    </div>
+    <div class="card">
+        <form method="post">
+            {% csrf_token %}
+            <div class="form-group">
+                <label class="form-label">OTP Code</label>
+                <input type="text" name="otp" class="form-control" placeholder="6-digit code" maxlength="6" required autofocus style="text-align:center;letter-spacing:.3em;font-size:1.4rem;">
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">Verify OTP</button>
+        </form>
+    </div>
+</div>
+</div>
+{% endblock %}

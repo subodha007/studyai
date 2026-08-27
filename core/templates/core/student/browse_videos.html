@@ -1,0 +1,241 @@
+{% extends 'core/base.html' %}
+{% block title %}EduStream — Browse Videos{% endblock %}
+
+{% block extra_css %}
+<style>
+  /* ── EduStream override: hide sidebar, full-width ── */
+  .sidebar { display: none !important; }
+  .main-content { margin-left: 0 !important; }
+
+  .edu-hero {
+    background: linear-gradient(135deg, #1e1b4b 0%, #0f172a 50%, #1e293b 100%);
+    border-bottom: 1px solid var(--border-color);
+    padding: 40px 40px 28px;
+  }
+  .edu-hero h1 {
+    font-size: 2rem; font-weight: 800;
+    background: linear-gradient(135deg, #818cf8, #38bdf8);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 6px;
+  }
+  .edu-hero p { color: var(--text-muted); font-size: .95rem; margin-bottom: 20px; }
+
+  .search-bar {
+    display: flex; gap: 10px; max-width: 700px;
+    background: rgba(255,255,255,.06);
+    border: 1px solid var(--border-color);
+    border-radius: 14px; padding: 6px 10px 6px 16px;
+    align-items: center;
+  }
+  .search-bar input {
+    flex: 1; background: none; border: none; outline: none;
+    color: var(--text-main); font-size: .95rem; font-family: 'Inter',sans-serif;
+  }
+  .search-bar input::placeholder { color: var(--text-muted); }
+  .search-bar button {
+    padding: 8px 20px; border-radius: 10px;
+    background: linear-gradient(135deg, #6366f1, #3b82f6);
+    color: #fff; font-weight: 600; border: none; cursor: pointer;
+    font-size: .875rem; display: flex; align-items: center; gap: 6px;
+    transition: opacity .15s;
+  }
+  .search-bar button:hover { opacity: .9; }
+
+  .edu-body { padding: 28px 40px; }
+
+  .filter-row {
+    display: flex; align-items: center; gap: 10px;
+    flex-wrap: wrap; margin-bottom: 24px;
+  }
+  .filter-pill {
+    padding: 6px 14px; border-radius: 20px;
+    border: 1px solid var(--border-color);
+    background: var(--hover-bg); color: var(--text-muted);
+    text-decoration: none; font-size: .8rem; font-weight: 500;
+    transition: all .15s;
+  }
+  .filter-pill:hover, .filter-pill.active {
+    border-color: #6366f1; color: #818cf8;
+    background: rgba(99,102,241,.1);
+  }
+
+  .results-header {
+    display: flex; justify-content: space-between;
+    align-items: center; margin-bottom: 18px;
+  }
+  .results-header h2 { font-size: 1rem; font-weight: 700; }
+  .top25-badge {
+    background: linear-gradient(135deg,rgba(139,92,246,.2),rgba(59,130,246,.2));
+    border: 1px solid rgba(139,92,246,.3);
+    color: #a78bfa; padding: 4px 12px;
+    border-radius: 20px; font-size: .75rem; font-weight: 700;
+  }
+
+  .videos-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 20px;
+  }
+  .video-card {
+    background: var(--card-bg); border: 1px solid var(--border-color);
+    border-radius: 14px; overflow: hidden; text-decoration: none;
+    display: block; transition: transform .2s, border-color .2s;
+  }
+  .video-card:hover { transform: translateY(-4px); border-color: rgba(99,102,241,.5); }
+
+  .video-thumb {
+    aspect-ratio: 16/9; background: #0f172a;
+    position: relative; overflow: hidden;
+  }
+  .video-thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .video-thumb .play-icon {
+    display: flex; align-items: center; justify-content: center;
+    height: 100%; color: #334155;
+  }
+  .video-thumb .play-icon i { font-size: 3rem; }
+  .subject-tag {
+    position: absolute; top: 8px; left: 8px;
+    background: rgba(0,0,0,.75); color: #fff;
+    font-size: .68rem; padding: 3px 8px; border-radius: 6px; font-weight: 600;
+  }
+  .rank-badge {
+    position: absolute; top: 8px; right: 8px;
+    background: linear-gradient(135deg,#f59e0b,#ef4444);
+    color: #fff; font-size: .68rem; padding: 3px 8px;
+    border-radius: 6px; font-weight: 700;
+  }
+
+  .video-info { padding: 14px; }
+  .video-info h4 {
+    font-size: .93rem; font-weight: 600; color: var(--text-main);
+    margin-bottom: 5px; line-height: 1.35;
+    display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2;
+    -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .video-channel { font-size: .79rem; color: var(--text-muted); margin-bottom: 8px; }
+  .video-meta {
+    display: flex; gap: 12px; font-size: .74rem; color: var(--text-muted);
+    align-items: center;
+  }
+  .video-meta .likes { color: #f87171; font-weight: 600; }
+
+  .empty-state {
+    grid-column: 1/-1; text-align: center; padding: 60px 20px;
+    background: var(--card-bg); border: 1px solid var(--border-color);
+    border-radius: 14px;
+  }
+  .empty-state i { font-size: 3rem; color: var(--text-muted); display: block; margin-bottom: 12px; }
+  .empty-state h3 { font-weight: 600; margin-bottom: 8px; }
+  .empty-state p { color: var(--text-muted); }
+
+  .back-bar {
+    display: flex; align-items: center; gap: 10px;
+    padding: 12px 40px;
+    border-bottom: 1px solid var(--border-color);
+    background: var(--sidebar-bg);
+    font-size: .85rem;
+  }
+  .back-bar a { color: var(--text-muted); text-decoration: none; display: flex; align-items: center; gap: 5px; }
+  .back-bar a:hover { color: var(--text-main); }
+  .back-bar .sep { color: var(--text-muted); }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Back navigation bar -->
+<div class="back-bar" style="margin: -28px -28px 0; position: sticky; top: 60px; z-index: 40;">
+  <a href="{% url 'student_dashboard' %}"><i class="ti ti-arrow-left"></i> EduStream Home</a>
+  <span class="sep">›</span>
+  <span style="color: var(--text-main);">Browse Videos</span>
+  {% if user.is_authenticated %}
+  <div style="margin-left: auto; display: flex; gap: 8px;">
+    <a href="{% url 'my_playlists' %}" class="filter-pill"><i class="ti ti-playlist"></i> My Playlists</a>
+    <a href="{% url 'logout' %}" class="filter-pill"><i class="ti ti-logout"></i> Logout</a>
+  </div>
+  {% endif %}
+</div>
+
+<!-- Hero + Search -->
+<div class="edu-hero" style="margin: 0 -28px; padding-left: 40px; padding-right: 40px;">
+  <h1><i class="ti ti-player-play" style="font-size: 1.8rem;"></i> EduStream</h1>
+  <p>Search and discover top-rated video lessons from verified educators</p>
+  <form method="get" action="{% url 'browse_videos' %}">
+    <div class="search-bar">
+      <i class="ti ti-search" style="color: var(--text-muted); font-size: 1.1rem;"></i>
+      <input type="text" name="q" value="{{ q }}" placeholder="Search by title, subject, or channel...">
+      {% if selected_subject %}<input type="hidden" name="subject" value="{{ selected_subject }}">{% endif %}
+      <button type="submit"><i class="ti ti-search"></i> Search</button>
+      {% if q or selected_subject %}
+      <a href="{% url 'browse_videos' %}" style="padding: 8px 12px; color: var(--text-muted); font-size: .8rem; text-decoration: none; white-space: nowrap;">✕ Clear</a>
+      {% endif %}
+    </div>
+  </form>
+</div>
+
+<!-- Body -->
+<div style="padding: 28px 12px 0;">
+
+  <!-- Subject filter pills -->
+  {% if subjects %}
+  <div class="filter-row">
+    <span style="font-size: .8rem; color: var(--text-muted); font-weight: 600;">Filter:</span>
+    <a href="{% url 'browse_videos' %}{% if q %}?q={{ q }}{% endif %}" class="filter-pill {% if not selected_subject %}active{% endif %}">All</a>
+    {% for s in subjects %}
+    <a href="?subject={{ s.id }}{% if q %}&q={{ q }}{% endif %}"
+       class="filter-pill {% if s.id|stringformat:'s' == selected_subject %}active{% endif %}">
+      {{ s.name }}
+    </a>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- Results header -->
+  <div class="results-header">
+    <h2>
+      {% if q %}Results for "<span style="color: var(--primary);">{{ q }}</span>"{% else %}Top Videos by Likes{% endif %}
+      <span style="color: var(--text-muted); font-weight: 400; font-size: .85rem;"> — {{ videos|length }} video{{ videos|length|pluralize }}</span>
+    </h2>
+    <span class="top25-badge">🔥 Top 25</span>
+  </div>
+
+  <!-- Videos grid -->
+  <div class="videos-grid">
+    {% for video in videos %}
+    <a href="{% url 'video_detail' video.id %}" class="video-card">
+      <div class="video-thumb">
+        {% if video.thumbnail %}
+        <img src="{{ video.thumbnail.url }}" alt="{{ video.title }}">
+        {% else %}
+        <div class="play-icon"><i class="ti ti-player-play"></i></div>
+        {% endif %}
+        {% if video.subject %}<span class="subject-tag">{{ video.subject.name }}</span>{% endif %}
+        {% if forloop.counter <= 3 %}
+        <span class="rank-badge">
+          {% if forloop.counter == 1 %}🥇{% elif forloop.counter == 2 %}🥈{% else %}🥉{% endif %}
+        </span>
+        {% endif %}
+      </div>
+      <div class="video-info">
+        <h4>{{ video.title }}</h4>
+        <div class="video-channel">
+          <i class="ti ti-broadcast" style="font-size: .75rem;"></i> {{ video.channel.name }}
+          {% if video.topic %} · {{ video.topic.name }}{% endif %}
+        </div>
+        <div class="video-meta">
+          <span class="likes"><i class="ti ti-heart"></i> {{ video.likes_count }}</span>
+          <span><i class="ti ti-eye"></i> {{ video.views_count }}</span>
+          <span style="margin-left: auto;"><i class="ti ti-clock"></i> {{ video.created_at|timesince }} ago</span>
+        </div>
+      </div>
+    </a>
+    {% empty %}
+    <div class="empty-state">
+      <i class="ti ti-video-off"></i>
+      <h3>No videos found</h3>
+      <p>Try a different search term or clear the subject filter.</p>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

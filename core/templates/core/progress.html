@@ -1,0 +1,74 @@
+{% extends 'core/base.html' %}
+{% block title %}Progress{% endblock %}
+{% block breadcrumb %}Analytics{% endblock %}
+{% block content %}
+<div class="page-header fade-up">
+    <div>
+        <h1 class="page-title">Learning Analytics</h1>
+        <p class="page-subtitle">Track your study time and progress across all subjects</p>
+    </div>
+</div>
+
+<div class="card fade-up" style="margin-bottom:24px;">
+    <h3 style="font-weight:700;margin-bottom:20px;"><i class="ti ti-chart-bar" style="color:var(--primary);"></i> Study Hours by Subject</h3>
+    <div style="position:relative;height:300px;">
+        <canvas id="studyChart"></canvas>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+const chartData = {{ chart_data|safe }};
+
+if (chartData.length > 0) {
+    const ctx = document.getElementById('studyChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: chartData.map(d => d.name),
+            datasets: [
+                {
+                    label: 'Hours Studied',
+                    data: chartData.map(d => d.hours),
+                    backgroundColor: 'rgba(59,130,246,0.7)',
+                    borderColor: '#3b82f6',
+                    borderWidth: 2,
+                    borderRadius: 8,
+                },
+                {
+                    label: 'Progress %',
+                    data: chartData.map(d => d.progress),
+                    backgroundColor: 'rgba(139,92,246,0.5)',
+                    borderColor: '#8b5cf6',
+                    borderWidth: 2,
+                    borderRadius: 8,
+                    type: 'line',
+                    yAxisID: 'y2',
+                    tension: 0.4,
+                    fill: false,
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { labels: { color: '#94a3b8' } } },
+            scales: {
+                x: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.05)' } },
+                y: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.05)' }, title: { display: true, text: 'Hours', color: '#94a3b8' } },
+                y2: { position: 'right', ticks: { color: '#94a3b8' }, grid: { display: false }, title: { display: true, text: 'Progress %', color: '#94a3b8' } }
+            }
+        }
+    });
+} else {
+    document.getElementById('studyChart').closest('.card').innerHTML = `
+        <div style="text-align:center;padding:40px;color:var(--text-muted);">
+            <i class="ti ti-chart-bar" style="font-size:3rem;display:block;margin-bottom:12px;"></i>
+            <p>No study data yet. Start tracking your subjects!</p>
+        </div>`;
+}
+</script>
+{% endblock %}

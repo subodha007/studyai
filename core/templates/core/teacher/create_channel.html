@@ -1,0 +1,14 @@
+{% extends 'core/base.html' %}
+{% block title %}Your Channel{% endblock %}
+{% block content %}
+<div class="page-header fade-up">
+    <div><h1 class="page-title">Your Channel</h1></div>
+</div>
+<div class="card glass-panel fade-up" style="max-width:560px;">
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn btn-primary">Save Channel</button>
+    </form>
+</div>
+{% endblock %}

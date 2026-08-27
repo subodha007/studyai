@@ -1,0 +1,53 @@
+{% extends 'core/base.html' %}
+{% block title %}My Playlists — EduStream{% endblock %}
+{% block extra_css %}
+<style>
+  .sidebar { display: none !important; }
+  .main-content { margin-left: 0 !important; }
+</style>
+{% endblock %}
+{% block content %}
+<div style="display:flex;align-items:center;gap:10px;padding:10px 0 20px;">
+    <a href="{% url 'student_dashboard' %}" style="color:var(--text-muted);text-decoration:none;font-size:.85rem;display:flex;align-items:center;gap:5px;"><i class="ti ti-arrow-left"></i> EduStream</a>
+    <span style="color:var(--text-muted);">›</span>
+    <span style="color:var(--text-main);font-size:.85rem;">My Playlists</span>
+</div>
+<div class="page-header fade-up">
+    <div><h1 class="page-title">My Playlists</h1><p class="page-subtitle">Manage and organise your saved videos</p></div>
+    <a href="{% url 'browse_videos' %}" class="btn btn-outline"><i class="ti ti-search"></i> Browse Videos</a>
+</div>
+
+<div class="card glass-panel fade-up" style="max-width:480px;margin-bottom:24px;">
+    <h3 style="font-size:1rem;margin-bottom:12px;">Create Playlist</h3>
+    <form method="post" style="display:flex;gap:10px;">
+        {% csrf_token %}
+        <input name="name" class="form-control" placeholder="Playlist name..." required style="flex:1;">
+        <button type="submit" class="btn btn-primary">Create</button>
+    </form>
+</div>
+
+{% for pl in playlists %}
+<div class="card fade-up" style="margin-bottom:16px;">
+    <h4 style="font-weight:600;margin-bottom:10px;">{{ pl.name }} <span style="color:var(--text-muted);font-size:.8rem;font-weight:400;">({{ pl.items.count }} video{{ pl.items.count|pluralize }})</span></h4>
+    {% if pl.items.all %}
+    <div style="display:flex;flex-direction:column;gap:10px;">
+        {% for item in pl.items.all %}
+        <a href="{% url 'video_detail' item.video.id %}" style="display:flex;align-items:center;gap:12px;text-decoration:none;">
+            <div style="width:72px;height:40px;background:#0f172a;border-radius:6px;overflow:hidden;flex-shrink:0;">
+                {% if item.video.thumbnail %}<img src="{{ item.video.thumbnail.url }}" style="width:100%;height:100%;object-fit:cover;">{% endif %}
+            </div>
+            <div>
+                <h5 style="color:var(--text-main);font-size:.88rem;font-weight:500;">{{ item.video.title }}</h5>
+                <p style="color:var(--text-muted);font-size:.75rem;">{{ item.video.channel.name }}</p>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p style="color:var(--text-muted);font-size:.85rem;">Playlist is empty.</p>
+    {% endif %}
+</div>
+{% empty %}
+<p style="color:var(--text-muted);">No playlists yet. Create one above!</p>
+{% endfor %}
+{% endblock %}

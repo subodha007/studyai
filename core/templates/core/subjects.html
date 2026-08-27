@@ -1,0 +1,92 @@
+{% extends 'core/base.html' %}
+{% block title %}Subjects{% endblock %}
+{% block breadcrumb %}Subjects{% endblock %}
+{% block content %}
+<div class="page-header fade-up">
+    <div>
+        <h1 class="page-title">My Subjects</h1>
+        <p class="page-subtitle">Track progress and manage your learning areas</p>
+    </div>
+    <button class="btn btn-primary" onclick="document.getElementById('add-modal').style.display='flex'">
+        <i class="ti ti-plus"></i> Add Subject
+    </button>
+</div>
+
+{% if subjects %}
+<div class="grid-3 fade-up">
+    {% for s in subjects %}
+    <div class="card" style="position:relative;">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:14px;">
+            <div>
+                <h3 style="font-weight:700;font-size:1.05rem;margin-bottom:4px;">{{ s.name }}</h3>
+                <span class="badge {% if s.difficulty >= 4 %}badge-accent{% elif s.difficulty >= 3 %}badge-primary{% else %}badge-success{% endif %}">
+                    Difficulty {{ s.difficulty }}/5
+                </span>
+            </div>
+            <form method="post" action="{% url 'delete_subject' s.pk %}" onsubmit="return confirm('Delete {{ s.name }}?')" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger btn-sm"><i class="ti ti-trash"></i></button>
+            </form>
+        </div>
+
+        <!-- Progress Bar -->
+        <div style="margin-bottom:10px;">
+            <div style="display:flex;justify-content:space-between;font-size:.78rem;color:var(--text-muted);margin-bottom:4px;">
+                <span>Progress</span><span>{{ s.progress }}%</span>
+            </div>
+            <div style="height:6px;background:var(--hover-bg);border-radius:3px;overflow:hidden;">
+                <div style="height:100%;width:{{ s.progress }}%;background:linear-gradient(90deg,var(--primary),var(--accent));border-radius:3px;transition:width .3s;"></div>
+            </div>
+        </div>
+
+        {% if s.youtube_url %}
+        <a href="{{ s.youtube_url }}" target="_blank" class="btn btn-outline btn-sm" style="width:100%;justify-content:center;margin-top:8px;">
+            <i class="ti ti-brand-youtube" style="color:#ef4444;"></i> Watch Video
+        </a>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="card fade-up" style="text-align:center;padding:60px;">
+    <i class="ti ti-books" style="font-size:3rem;color:var(--text-muted);display:block;margin-bottom:16px;"></i>
+    <h3 style="font-weight:600;margin-bottom:8px;">No Subjects Yet</h3>
+    <p style="color:var(--text-muted);margin-bottom:20px;">Add your first subject to start tracking progress.</p>
+    <button class="btn btn-primary" onclick="document.getElementById('add-modal').style.display='flex'" style="display:inline-flex;">
+        <i class="ti ti-plus"></i> Add Subject
+    </button>
+</div>
+{% endif %}
+
+<!-- Add Subject Modal -->
+<div id="add-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:200;align-items:center;justify-content:center;padding:20px;">
+    <div class="card" style="max-width:500px;width:100%;position:relative;max-height:90vh;overflow-y:auto;">
+        <button onclick="document.getElementById('add-modal').style.display='none'" style="position:absolute;top:12px;right:12px;background:none;border:none;color:var(--text-muted);font-size:1.2rem;cursor:pointer;"><i class="ti ti-x"></i></button>
+        <h3 style="font-weight:700;margin-bottom:20px;"><i class="ti ti-books" style="color:var(--primary);"></i> Add New Subject</h3>
+        <form method="post" action="{% url 'add_subject' %}">
+            {% csrf_token %}
+            <div class="form-group">
+                <label class="form-label">Subject Name *</label>
+                <input type="text" name="name" class="form-control" placeholder="e.g. Mathematics, Physics..." required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Difficulty (1–5)</label>
+                <select name="difficulty" class="form-control">
+                    <option value="1">1 — Very Easy</option>
+                    <option value="2">2 — Easy</option>
+                    <option value="3" selected>3 — Medium</option>
+                    <option value="4">4 — Hard</option>
+                    <option value="5">5 — Very Hard</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">YouTube URL (optional — generates AI quiz)</label>
+                <input type="url" name="youtube_url" class="form-control" placeholder="https://youtube.com/watch?v=...">
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">
+                <i class="ti ti-plus"></i> Add Subject
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

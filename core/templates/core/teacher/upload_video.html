@@ -1,0 +1,32 @@
+{% extends 'core/base.html' %}
+{% block title %}Upload Video{% endblock %}
+{% block content %}
+<div class="page-header fade-up">
+    <div><h1 class="page-title">Upload Video</h1><p class="page-subtitle">Share your educational content</p></div>
+    <a href="{% url 'teacher_dashboard' %}" class="btn btn-outline"><i class="ti ti-arrow-left"></i> Back</a>
+</div>
+
+<div class="card glass-panel fade-up" style="max-width:640px;">
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {% for field in form %}
+        <div class="form-group">
+            {% if field.field.widget.input_type == 'checkbox' %}
+                <div style="display: flex; align-items: center; gap: 8px; margin-top: 10px;">
+                    {{ field }}
+                    <label for="{{ field.id_for_label }}" class="form-label" style="margin-bottom: 0;">{{ field.label }}</label>
+                </div>
+            {% else %}
+                <label class="form-label">{{ field.label }}{% if field.field.required %} *{% endif %}</label>
+                {{ field }}
+            {% endif %}
+            {% for error in field.errors %}<div style="color:var(--danger);font-size:.8rem;margin-top:4px;"><i class="ti ti-alert-circle"></i> {{ error }}</div>{% endfor %}
+            {% if field.help_text %}<p style="color:var(--text-muted);font-size:.78rem;margin-top:4px;">{{ field.help_text }}</p>{% endif %}
+        </div>
+        {% endfor %}
+        <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">
+            <i class="ti ti-upload"></i> Upload Video
+        </button>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,257 @@
+{% extends 'core/base.html' %}
+{% block title %}AI Quiz Game{% endblock %}
+{% block breadcrumb %}Quiz Game{% endblock %}
+{% block content %}
+<div class="page-header fade-up">
+    <div>
+        <h1 class="page-title">🎮 Quiz Game</h1>
+        <p class="page-subtitle">AI-generated quizzes from your notes, subjects, or videos</p>
+    </div>
+</div>
+
+<div style="display:grid;grid-template-columns:340px 1fr;gap:24px;align-items:start;" class="fade-up" id="game-layout">
+    <!-- Source Selector -->
+    <div class="card glass-panel">
+        <h3 style="font-size:1rem;font-weight:700;margin-bottom:16px;"><i class="ti ti-adjustments" style="color:var(--primary);"></i> Choose Source</h3>
+
+        <div class="form-group">
+            <label class="form-label">Source Type</label>
+            <select id="source-type" class="form-control">
+                <option value="">-- Select Type --</option>
+                <option value="topic">📓 Note Topic</option>
+                <option value="subject">📚 Subject</option>
+            </select>
+        </div>
+
+        <div class="form-group" id="topic-group" style="display:none;">
+            <label class="form-label">Topic</label>
+            <select id="topic-id" class="form-control">
+                {% for t in topics %}<option value="{{ t.id }}">{{ t.title }}</option>{% endfor %}
+            </select>
+        </div>
+
+        <div class="form-group" id="subject-group" style="display:none;">
+            <label class="form-label">Subject</label>
+            <select id="subject-id" class="form-control">
+                {% for s in subjects %}<option value="{{ s.id }}">{{ s.name }}</option>{% endfor %}
+            </select>
+        </div>
+
+        <div style="background:var(--bg-card-hover);padding:14px;border-radius:12px;margin-bottom:20px;text-align:center;">
+            <div style="font-size:0.85rem;color:var(--text-muted);font-weight:600;text-transform:uppercase;">Current Level</div>
+            <div id="level-display" style="font-size:2.2rem;font-weight:800;color:var(--primary);line-height:1.2;">1</div>
+            <div id="difficulty-badge" style="font-size:0.75rem;padding:4px 8px;border-radius:20px;background:var(--success);color:white;display:inline-block;font-weight:700;">EASY</div>
+        </div>
+
+        <button id="generate-btn" class="btn btn-primary" style="width:100%;justify-content:center;margin-bottom:12px;" disabled>
+            <i class="ti ti-sparkles"></i> Play Next Level
+        </button>
+
+        <button id="revision-btn" class="btn btn-outline" style="width:100%;justify-content:center;display:none;background:rgba(239,68,68,0.1);color:var(--danger);border-color:var(--danger);">
+            <i class="ti ti-rotate"></i> Revise Mistakes (<span id="wrong-count">0</span>)
+        </button>
+    </div>
+
+    <!-- Quiz Area -->
+    <div id="quiz-area">
+        <div class="card" style="text-align:center;padding:60px;" id="quiz-placeholder">
+            <i class="ti ti-device-gamepad" style="font-size:3.5rem;color:var(--text-muted);display:block;margin-bottom:16px;"></i>
+            <h3 style="font-weight:600;margin-bottom:8px;">Ready to Play?</h3>
+            <p style="color:var(--text-muted);">Select a source on the left and click Generate Quiz</p>
+        </div>
+        <div id="quiz-content" style="display:none;"></div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const typeSelect = document.getElementById('source-type');
+const topicGroup = document.getElementById('topic-group');
+const subjectGroup = document.getElementById('subject-group');
+const generateBtn = document.getElementById('generate-btn');
+const revisionBtn = document.getElementById('revision-btn');
+const quizArea = document.getElementById('quiz-content');
+const placeholder = document.getElementById('quiz-placeholder');
+const levelDisplay = document.getElementById('level-display');
+const diffBadge = document.getElementById('difficulty-badge');
+const wrongCountDisplay = document.getElementById('wrong-count');
+
+let currentLevel = parseInt(localStorage.getItem('studyai_quiz_level')) || 1;
+let wrongQuestions = JSON.parse(localStorage.getItem('studyai_wrong_questions') || '[]');
+let isRevisionMode = false;
+
+window.activeQuestions = [];
+
+function updateUI() {
+    levelDisplay.textContent = currentLevel;
+    if(currentLevel <= 5) {
+        diffBadge.textContent = "EASY";
+        diffBadge.style.background = "var(--success)";
+    } else if(currentLevel <= 15) {
+        diffBadge.textContent = "MEDIUM";
+        diffBadge.style.background = "var(--warning)";
+    } else {
+        diffBadge.textContent = "HARD";
+        diffBadge.style.background = "var(--danger)";
+    }
+
+    if(wrongQuestions.length > 0) {
+        revisionBtn.style.display = "flex";
+        wrongCountDisplay.textContent = wrongQuestions.length;
+    } else {
+        revisionBtn.style.display = "none";
+    }
+}
+
+updateUI();
+
+typeSelect.addEventListener('change', () => {
+    topicGroup.style.display = typeSelect.value === 'topic' ? 'block' : 'none';
+    subjectGroup.style.display = typeSelect.value === 'subject' ? 'block' : 'none';
+    generateBtn.disabled = !typeSelect.value;
+});
+
+// START NEW LEVEL
+generateBtn.addEventListener('click', async () => {
+    const type = typeSelect.value;
+    const id = type === 'topic' ? document.getElementById('topic-id').value :
+                type === 'subject' ? document.getElementById('subject-id').value : null;
+
+    generateBtn.disabled = true;
+    generateBtn.innerHTML = '<i class="ti ti-loader-2" style="animation:spin 1s linear infinite;"></i> Generating Level ' + currentLevel + '...';
+    isRevisionMode = false;
+
+    try {
+        const res = await fetch("{% url 'generate_quiz_api' %}", {
+            method: 'POST',
+            headers: {'Content-Type':'application/json','X-CSRFToken':'{{ csrf_token }}'},
+            body: JSON.stringify({source_type: type, source_id: parseInt(id), level: currentLevel})
+        });
+        const data = await res.json();
+        if (data.error) { alert(data.error); return; }
+        
+        window.activeQuestions = data.questions;
+        renderQuiz(window.activeQuestions);
+    } catch(e) {
+        alert('Failed to generate quiz: ' + e.message);
+    } finally {
+        generateBtn.disabled = false;
+        generateBtn.innerHTML = '<i class="ti ti-sparkles"></i> Play Next Level';
+    }
+});
+
+// REVISION MODE
+revisionBtn.addEventListener('click', () => {
+    isRevisionMode = true;
+    window.activeQuestions = [...wrongQuestions]; // Deep copy for this session
+    renderQuiz(window.activeQuestions);
+});
+
+function renderQuiz(questions) {
+    placeholder.style.display = 'none';
+    quizArea.style.display = 'block';
+    
+    // UI header for session
+    let headerStr = isRevisionMode ? `<div style="padding:12px;background:rgba(239,68,68,.1);color:var(--danger);font-weight:700;border-radius:8px;margin-bottom:16px;">🔄 REVISION MODE: Re-attempting mistakes</div>` : `<div style="padding:12px;background:var(--bg-card-hover);color:var(--primary);font-weight:700;border-radius:8px;margin-bottom:16px;">🎮 LEVEL ${currentLevel}</div>`;
+
+    quizArea.innerHTML = headerStr + questions.map((q, i) => `
+        <div class="card" style="margin-bottom:16px;" id="q${i}">
+            <div style="display:flex;gap:10px;margin-bottom:14px;align-items:flex-start;">
+                <div style="min-width:28px;height:28px;border-radius:8px;background:var(--primary);display:flex;align-items:center;justify-content:center;font-weight:700;color:white;font-size:.85rem;flex-shrink:0;">${i+1}</div>
+                <p style="font-weight:600;font-size:1.05rem;">${q.question}</p>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px;padding-left:38px;">
+                ${q.options.map((opt, j) => `
+                <button onclick="answer(${i},${j},${q.answer})" data-q="${i}" data-a="${j}" style="text-align:left;padding:12px 14px;border:2px solid var(--border-color);border-radius:10px;background:none;color:var(--text-main);cursor:pointer;transition:all .15s;font-family:Inter,sans-serif;font-size:.9rem;font-weight:500;">
+                    <span style="font-weight:700;margin-right:8px;color:var(--text-muted);">${String.fromCharCode(65+j)}.</span> ${opt}
+                </button>`).join('')}
+            </div>
+            <div id="feedback${i}" style="padding-left:38px;margin-top:12px;font-size:.9rem;font-weight:600;display:none;background:var(--bg-card);padding:12px;border-radius:8px;"></div>
+        </div>`).join('') + `
+        <div class="card" id="result-card" style="display:none;text-align:center;padding:40px;">
+            <div style="font-size:3rem;font-weight:800;color:var(--primary);line-height:1.1;" id="final-score"></div>
+            <div style="color:var(--text-muted);margin-top:4px;font-weight:600;text-transform:uppercase;">Score</div>
+            <div id="learning-outcome" style="margin-top:20px;font-weight:600;color:var(--text-main);padding:12px;background:var(--bg-body);border-radius:8px;"></div>
+            <button onclick="location.reload()" class="btn btn-primary" style="margin-top:24px;width:100%;"><i class="ti ti-check"></i> Continue</button>
+        </div>`;
+
+    window.answered = [];
+    window.score = 0;
+    window.total = questions.length;
+}
+
+function answer(qi, ai, correct) {
+    if(window.answered.includes(qi)) return; // prevent double answer
+    window.answered.push(qi);
+
+    const questionData = window.activeQuestions[qi];
+    const isCorrect = (ai === correct);
+    
+    // UI Effects
+    const chosen = document.querySelector(`[data-q="${qi}"][data-a="${ai}"]`);
+    const correctBtn = document.querySelector(`[data-q="${qi}"][data-a="${correct}"]`);
+    chosen.style.borderColor = isCorrect ? 'var(--success)' : 'var(--danger)';
+    chosen.style.background = isCorrect ? 'rgba(16,185,129,.1)' : 'rgba(239,68,68,.1)';
+    
+    if (!isCorrect) { 
+        correctBtn.style.borderColor = 'var(--success)'; 
+        correctBtn.style.background = 'rgba(16,185,129,.1)'; 
+    }
+    
+    const feedbackEl = document.getElementById(`feedback${qi}`);
+    feedbackEl.style.display = 'block';
+    feedbackEl.innerHTML = isCorrect ? 
+        `<span style="color:var(--success)"><i class="ti ti-check"></i> Brilliant!</span>` : 
+        `<span style="color:var(--danger)"><i class="ti ti-x"></i> Incorrect.</span><br><span style="color:var(--text-main);font-weight:400;display:block;margin-top:4px;">${questionData.explanation || ''}</span>`;
+
+    // 🧠 WRONG ANSWER TRACKING
+    if (!isRevisionMode) {
+        if (!isCorrect) {
+            // Add to revision list if it doesn't already exist somehow
+            if(!wrongQuestions.find(q => q.question === questionData.question)) {
+                wrongQuestions.push(questionData);
+            }
+        }
+    } else {
+        if (isCorrect) {
+            // Remove from revision list since it was mastered
+            wrongQuestions = wrongQuestions.filter(q => q.question !== questionData.question);
+        }
+    }
+
+    localStorage.setItem('studyai_wrong_questions', JSON.stringify(wrongQuestions));
+    
+    if (isCorrect) window.score++;
+
+    // CHECK IF LEVEL COMPLETE
+    if (window.answered.length === window.total) {
+        document.getElementById('result-card').style.display = 'block';
+        document.getElementById('final-score').textContent = `${window.score} / ${window.total}`;
+        
+        let outcomeMsg = "";
+        const percentage = window.score / window.total;
+
+        if (!isRevisionMode) {
+            // Level Engine Logic
+            if (percentage >= 0.8) {
+                currentLevel++;
+                outcomeMsg = `🎉 Incredible! You leveled up to Level ${currentLevel}!`;
+            } else if (percentage < 0.5 && currentLevel > 1) {
+                currentLevel--;
+                outcomeMsg = `📉 That was tough. Let's drop back to Level ${currentLevel} to practice.`;
+            } else {
+                outcomeMsg = `👍 Good effort. Keep practicing at Level ${currentLevel}.`;
+            }
+            localStorage.setItem('studyai_quiz_level', currentLevel);
+        } else {
+            outcomeMsg = `✨ Great revision session! You cleared ${window.score} mistakes.`;
+        }
+
+        document.getElementById('learning-outcome').textContent = outcomeMsg;
+        updateUI();
+    }
+}
+</script>
+<style>@keyframes spin{to{transform:rotate(360deg);}}</style>
+{% endblock %}

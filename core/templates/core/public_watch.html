@@ -1,0 +1,17 @@
+{% extends 'core/base.html' %}
+{% block title %}{{ video.title }} — Watch{% endblock %}
+{% block content %}
+<div style="max-width:900px;margin:0 auto;">
+    <div style="aspect-ratio:16/9;background:#000;border-radius:16px;overflow:hidden;margin-bottom:20px;box-shadow:var(--shadow-md);">
+        {% if video.embed_url %}
+        <iframe src="{{ video.embed_url }}" width="100%" height="100%" frameborder="0" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>
+        {% elif video.video_file %}
+        <video controls style="width:100%;height:100%;" src="{{ video.video_file.url }}"></video>
+        {% endif %}
+    </div>
+    <h1 style="font-size:1.25rem;font-weight:700;margin-bottom:8px;">{{ video.title }}</h1>
+    <div style="color:var(--text-muted);font-size:.85rem;margin-bottom:16px;"><i class="ti ti-broadcast"></i> {{ video.channel.name }} · <i class="ti ti-eye"></i> {{ video.views_count }} views</div>
+    {% if video.description %}<div class="card" style="white-space:pre-wrap;font-size:.9rem;line-height:1.6;">{{ video.description }}</div>{% endif %}
+    <div style="margin-top:20px;"><a href="{% url 'login' %}" class="btn btn-primary"><i class="ti ti-login"></i> Sign in to access all features</a></div>
+</div>
+{% endblock %}

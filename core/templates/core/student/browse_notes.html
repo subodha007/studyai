@@ -1,0 +1,66 @@
+{% extends 'core/base.html' %}
+{% block title %}Browse Notes — EduStream{% endblock %}
+{% block extra_css %}
+<style>
+  .sidebar { display: none !important; }
+  .main-content { margin-left: 0 !important; }
+</style>
+{% endblock %}
+{% block content %}
+<div style="display:flex;align-items:center;gap:10px;padding:10px 0 20px;">
+    <a href="{% url 'student_dashboard' %}" style="color:var(--text-muted);text-decoration:none;font-size:.85rem;display:flex;align-items:center;gap:5px;"><i class="ti ti-arrow-left"></i> EduStream</a>
+    <span style="color:var(--text-muted);">›</span>
+    <span style="color:var(--text-main);font-size:.85rem;">Notes Library</span>
+</div>
+
+<div class="page-header fade-up">
+    <div>
+        <h1 class="page-title">📄 Notes Library</h1>
+        <p class="page-subtitle">Browse PDF notes uploaded by teachers</p>
+    </div>
+</div>
+
+<!-- Search -->
+<div class="card glass-panel fade-up" style="margin-bottom:24px;padding:18px;">
+    <form method="get" action="{% url 'browse_notes' %}" style="display:flex;gap:10px;flex-wrap:wrap;">
+        <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Search notes..." style="flex:1;min-width:200px;">
+        <select name="subject" class="form-control" style="min-width:160px;">
+            <option value="">All Subjects</option>
+            {% for s in subjects %}<option value="{{ s.id }}" {% if s.id|stringformat:"s" == selected_subject %}selected{% endif %}>{{ s.name }}</option>{% endfor %}
+        </select>
+        <button type="submit" class="btn btn-primary"><i class="ti ti-search"></i> Search</button>
+        {% if q or selected_subject %}<a href="{% url 'browse_notes' %}" class="btn btn-outline">Clear</a>{% endif %}
+    </form>
+</div>
+
+{% if notes %}
+<div class="grid-3 fade-up">
+    {% for note in notes %}
+    <div class="card" style="transition:all .2s;" onmouseover="this.style.borderColor='var(--success)'" onmouseout="this.style.borderColor='var(--border-color)'">
+        <div style="display:flex;align-items:flex-start;gap:14px;margin-bottom:14px;">
+            <div style="width:48px;height:48px;border-radius:12px;background:rgba(16,185,129,.15);display:flex;align-items:center;justify-content:center;font-size:1.4rem;color:var(--success);flex-shrink:0;">
+                <i class="ti ti-file-type-pdf"></i>
+            </div>
+            <div style="flex:1;min-width:0;">
+                <h4 style="font-weight:600;font-size:.95rem;margin-bottom:4px;color:var(--text-main);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ note.title }}</h4>
+                <div style="font-size:.78rem;color:var(--text-muted);">
+                    <i class="ti ti-broadcast"></i> {{ note.channel.name }}
+                    {% if note.subject %} · {{ note.subject.name }}{% endif %}
+                </div>
+            </div>
+        </div>
+        {% if note.description %}<p style="font-size:.83rem;color:var(--text-muted);margin-bottom:14px;line-height:1.5;">{{ note.description|truncatechars:80 }}</p>{% endif %}
+        <a href="{{ note.pdf_file.url }}" target="_blank" class="btn btn-outline btn-sm" style="width:100%;justify-content:center;">
+            <i class="ti ti-download"></i> Download PDF
+        </a>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="card fade-up" style="text-align:center;padding:60px;">
+    <i class="ti ti-file-off" style="font-size:3rem;color:var(--text-muted);display:block;margin-bottom:12px;"></i>
+    <h3 style="font-weight:600;margin-bottom:8px;">No Notes Found</h3>
+    <p style="color:var(--text-muted);">Try a different search term or clear the filter.</p>
+</div>
+{% endif %}
+{% endblock %}

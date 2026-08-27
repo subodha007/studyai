@@ -1,0 +1,101 @@
+{% extends 'core/base.html' %}
+{% block title %}EduStream — Student Home{% endblock %}
+{% block extra_css %}
+<style>
+  .sidebar { display: none !important; }
+  .main-content { margin-left: 0 !important; }
+</style>
+{% endblock %}
+{% block content %}
+<!-- Light navigation bar -->
+<div style="display:flex;align-items:center;gap:10px;padding:10px 0 20px;flex-wrap:wrap;">
+    <a href="{% url 'home' %}" style="color:var(--text-muted);text-decoration:none;font-size:.85rem;display:flex;align-items:center;gap:5px;">
+        <i class="ti ti-arrow-left"></i> StudyAI Home
+    </a>
+    <span style="color:var(--text-muted);">›</span>
+    <span style="color:var(--text-main);font-size:.85rem;">EduStream</span>
+    <div style="margin-left:auto;display:flex;gap:8px;">
+        <a href="{% url 'browse_videos' %}" class="btn btn-outline btn-sm"><i class="ti ti-search"></i> Browse All</a>
+        <a href="{% url 'my_playlists' %}" class="btn btn-outline btn-sm"><i class="ti ti-playlist"></i> Playlists</a>
+        <a href="{% url 'logout' %}" class="btn btn-outline btn-sm"><i class="ti ti-logout"></i> Logout</a>
+    </div>
+</div>
+<div class="page-header fade-up" style="margin-bottom:16px;">
+    <div>
+        <h1 class="page-title">🎬 EduStream</h1>
+        <p class="page-subtitle">Discover video lessons from verified educators</p>
+    </div>
+</div>
+
+<!-- Search Bar -->
+<div class="card glass-panel fade-up" style="margin-bottom:28px;padding:20px;">
+    <form action="{% url 'browse_videos' %}" method="get" style="display:flex;gap:12px;">
+        <input type="text" name="q" class="form-control" placeholder="🔍 Search videos, subjects, channels..." style="flex:1;">
+        <button type="submit" class="btn btn-primary"><i class="ti ti-search"></i> Search</button>
+    </form>
+</div>
+
+<!-- Subjects -->
+{% if subjects %}
+<h3 style="font-size:1rem;font-weight:700;margin-bottom:12px;" class="fade-up">Subjects</h3>
+<div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:28px;" class="fade-up">
+    {% for sub in subjects %}
+    <a href="{% url 'browse_videos' %}?subject={{ sub.id }}" style="padding:8px 16px;background:var(--hover-bg);border:1px solid var(--border-color);border-radius:20px;text-decoration:none;color:var(--text-muted);font-size:.85rem;transition:all .15s;" onmouseover="this.style.borderColor='var(--primary)';this.style.color='var(--primary)'" onmouseout="this.style.borderColor='var(--border-color)';this.style.color='var(--text-muted)'">{{ sub.name }}</a>
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- Trending Videos -->
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;" class="fade-up">
+    <h3 style="font-size:1rem;font-weight:700;">🔥 Trending Videos</h3>
+    <a href="{% url 'browse_videos' %}" style="font-size:.85rem;color:var(--primary);font-weight:600;">View All</a>
+</div>
+
+<div class="grid-3 fade-up">
+    {% for video in top_videos %}
+    <a href="{% url 'video_detail' video.id %}" class="card" style="padding:0;text-decoration:none;overflow:hidden;display:block;transition:transform .2s;" onmouseover="this.style.transform='translateY(-4px)'" onmouseout="this.style.transform='none'">
+        <div style="aspect-ratio:16/9;background:#0f172a;position:relative;overflow:hidden;">
+            {% if video.thumbnail %}
+            <img src="{{ video.thumbnail.url }}" style="width:100%;height:100%;object-fit:cover;" alt="{{ video.title }}">
+            {% else %}
+            <div style="display:flex;align-items:center;justify-content:center;height:100%;color:#334155;"><i class="ti ti-player-play" style="font-size:3rem;"></i></div>
+            {% endif %}
+        </div>
+        <div style="padding:14px;">
+            <h4 style="font-size:.92rem;font-weight:600;color:var(--text-main);margin-bottom:6px;line-height:1.3;">{{ video.title|truncatechars:55 }}</h4>
+            <div style="font-size:.8rem;color:var(--text-muted);margin-bottom:6px;">{{ video.channel.name }}</div>
+            <div style="display:flex;gap:10px;font-size:.75rem;color:var(--text-muted);">
+                <span><i class="ti ti-eye"></i> {{ video.views_count }}</span>
+                <span><i class="ti ti-heart"></i> {{ video.likes_count }}</span>
+            </div>
+        </div>
+    </a>
+    {% empty %}
+    <div class="card" style="grid-column:1/-1;text-align:center;padding:48px;">
+        <i class="ti ti-video-off" style="font-size:3rem;color:var(--text-muted);display:block;margin-bottom:12px;"></i>
+        <p style="color:var(--text-muted);">No videos yet. Check back soon!</p>
+    </div>
+    {% endfor %}
+</div>
+
+{% if user.is_authenticated %}
+<div style="display:flex;justify-content:space-between;align-items:center;margin-top:32px;margin-bottom:14px;" class="fade-up">
+    <h3 style="font-size:1rem;font-weight:700;">📋 My Playlists</h3>
+    <a href="{% url 'my_playlists' %}" style="font-size:.85rem;color:var(--primary);font-weight:600;">Manage</a>
+</div>
+{% if playlists %}
+<div class="grid-3 fade-up">
+    {% for pl in playlists %}
+    <div class="card" style="padding:16px;">
+        <h4 style="font-weight:600;margin-bottom:6px;">{{ pl.name }}</h4>
+        <p style="color:var(--text-muted);font-size:.82rem;">{{ pl.items.count }} video{{ pl.items.count|pluralize }}</p>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="card fade-up" style="text-align:center;padding:32px;">
+    <p style="color:var(--text-muted);">No playlists yet. <a href="{% url 'my_playlists' %}" style="color:var(--primary);">Create one →</a></p>
+</div>
+{% endif %}
+{% endif %}
+{% endblock %}

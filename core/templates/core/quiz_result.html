@@ -1,0 +1,43 @@
+{% extends 'core/base.html' %}
+{% block title %}Quiz Result{% endblock %}
+{% block content %}
+<div class="fade-up" style="max-width:500px;margin:40px auto;text-align:center;">
+    <div class="card glass-panel">
+        {% if score == total %}
+        <div style="font-size:4rem;margin-bottom:12px;">🏆</div>
+        <h1 style="font-size:1.6rem;font-weight:800;color:var(--success);margin-bottom:4px;">Perfect Score!</h1>
+        {% elif score >= total|floatformat:0|add:0 %}
+        <div style="font-size:4rem;margin-bottom:12px;">🎉</div>
+        <h1 style="font-size:1.6rem;font-weight:800;color:var(--primary);margin-bottom:4px;">Well Done!</h1>
+        {% else %}
+        <div style="font-size:4rem;margin-bottom:12px;">📚</div>
+        <h1 style="font-size:1.6rem;font-weight:800;margin-bottom:4px;">Quiz Complete</h1>
+        {% endif %}
+        <p style="color:var(--text-muted);margin-bottom:28px;">You answered {{ score }} out of {{ total }} correctly</p>
+
+        <!-- Score ring -->
+        <div style="position:relative;width:140px;height:140px;margin:0 auto 28px;">
+            <svg viewBox="0 0 36 36" style="width:140px;height:140px;transform:rotate(-90deg);">
+                <circle cx="18" cy="18" r="15.9" fill="none" stroke="var(--border-color)" stroke-width="2.5"/>
+                <circle cx="18" cy="18" r="15.9" fill="none" stroke="var(--primary)" stroke-width="2.5"
+                    stroke-dasharray="{{ score|floatformat:0 }},{{ total }}" stroke-linecap="round"
+                    style="transition:stroke-dasharray 1s ease;"/>
+            </svg>
+            <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;">
+                <span style="font-size:2rem;font-weight:800;color:var(--primary);">{{ score }}</span>
+                <span style="font-size:.78rem;color:var(--text-muted);">/ {{ total }}</span>
+            </div>
+        </div>
+
+        <!-- XP Badge -->
+        <div style="display:inline-flex;align-items:center;gap:8px;background:rgba(245,158,11,.15);border:1px solid rgba(245,158,11,.3);color:#f59e0b;padding:8px 20px;border-radius:20px;font-weight:700;margin-bottom:28px;">
+            <i class="ti ti-star"></i> +{{ xp }} XP Earned
+        </div>
+
+        <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+            <a href="{% url 'quiz_list' %}" class="btn btn-outline"><i class="ti ti-arrow-left"></i> All Quizzes</a>
+            <a href="{% url 'home' %}" class="btn btn-primary"><i class="ti ti-dashboard"></i> Dashboard</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

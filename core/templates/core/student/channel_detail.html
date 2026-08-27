@@ -1,0 +1,75 @@
+{% extends 'core/base.html' %}
+{% block title %}{{ channel.name }} — EduStream{% endblock %}
+{% block extra_css %}
+<style>
+  .sidebar { display: none !important; }
+  .main-content { margin-left: 0 !important; }
+</style>
+{% endblock %}
+{% block content %}
+<div style="display:flex;align-items:center;gap:10px;padding:10px 0 20px;">
+    <a href="{% url 'search_channels' %}" style="color:var(--text-muted);text-decoration:none;font-size:.85rem;display:flex;align-items:center;gap:5px;"><i class="ti ti-arrow-left"></i> Channels</a>
+    <span style="color:var(--text-muted);">›</span>
+    <span style="color:var(--text-main);font-size:.85rem;">{{ channel.name }}</span>
+</div>
+
+<!-- Channel Banner & Info -->
+{% if channel.banner %}
+<div style="border-radius:16px;overflow:hidden;margin-bottom:20px;height:140px;"><img src="{{ channel.banner.url }}" style="width:100%;height:100%;object-fit:cover;"></div>
+{% endif %}
+<div class="card glass-panel fade-up" style="margin-bottom:28px;display:flex;align-items:center;gap:20px;flex-wrap:wrap;">
+    <div style="width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--accent));display:flex;align-items:center;justify-content:center;font-size:1.6rem;font-weight:700;color:white;flex-shrink:0;">{{ channel.name|first|upper }}</div>
+    <div style="flex:1;">
+        <h1 style="font-size:1.3rem;font-weight:700;">{{ channel.name }}</h1>
+        {% if channel.description %}<p style="color:var(--text-muted);font-size:.88rem;margin-top:4px;">{{ channel.description }}</p>{% endif %}
+        <div style="font-size:.78rem;color:var(--text-muted);margin-top:6px;">
+            <i class="ti ti-video"></i> {{ channel.video_count }} videos &nbsp;·&nbsp;
+            <i class="ti ti-users"></i> {{ channel.subscriber_count }} subscribers
+        </div>
+    </div>
+    <form method="post" action="{% url 'api_subscribe' channel.id %}">
+        {% csrf_token %}
+        <button type="submit" class="btn {% if is_subscribed %}btn-outline{% else %}btn-primary{% endif %}">
+            {% if is_subscribed %}<i class="ti ti-user-minus"></i> Subscribed{% else %}<i class="ti ti-user-plus"></i> Subscribe{% endif %}
+        </button>
+    </form>
+</div>
+
+<!-- Videos -->
+{% if videos %}
+<h3 style="font-size:1rem;font-weight:700;margin-bottom:14px;" class="fade-up"><i class="ti ti-video" style="color:var(--primary);"></i> Videos</h3>
+<div class="grid-3 fade-up" style="margin-bottom:32px;">
+    {% for v in videos %}
+    <a href="{% url 'video_detail' v.id %}" class="card" style="padding:0;text-decoration:none;overflow:hidden;display:block;transition:transform .2s;" onmouseover="this.style.transform='translateY(-4px)'" onmouseout="this.style.transform='none'">
+        <div style="aspect-ratio:16/9;background:#0f172a;overflow:hidden;">
+            {% if v.thumbnail %}<img src="{{ v.thumbnail.url }}" style="width:100%;height:100%;object-fit:cover;" alt="{{ v.title }}">
+            {% else %}<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#334155;"><i class="ti ti-player-play" style="font-size:3rem;"></i></div>{% endif %}
+        </div>
+        <div style="padding:12px;">
+            <h4 style="font-size:.9rem;font-weight:600;margin-bottom:6px;color:var(--text-main);">{{ v.title|truncatechars:45 }}</h4>
+            <div style="display:flex;gap:10px;font-size:.75rem;color:var(--text-muted);">
+                <span><i class="ti ti-eye"></i> {{ v.views_count }}</span>
+                <span><i class="ti ti-heart" style="color:#f87171;"></i> {{ v.likes_count }}</span>
+            </div>
+        </div>
+    </a>
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- Notes -->
+{% if notes %}
+<h3 style="font-size:1rem;font-weight:700;margin-bottom:14px;" class="fade-up"><i class="ti ti-file-type-pdf" style="color:var(--success);"></i> Notes & PDFs</h3>
+<div class="grid-3 fade-up">
+    {% for n in notes %}
+    <a href="{{ n.pdf_file.url }}" target="_blank" class="card" style="text-decoration:none;display:flex;align-items:center;gap:12px;transition:all .2s;" onmouseover="this.style.borderColor='var(--success)'" onmouseout="this.style.borderColor='var(--border-color)'">
+        <i class="ti ti-file-type-pdf" style="font-size:1.8rem;color:var(--success);flex-shrink:0;"></i>
+        <div>
+            <div style="font-weight:600;font-size:.9rem;">{{ n.title }}</div>
+            {% if n.subject %}<div style="font-size:.75rem;color:var(--text-muted);">{{ n.subject.name }}</div>{% endif %}
+        </div>
+    </a>
+    {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends 'core/base.html' %}
+{% block title %}Notes{% endblock %}
+{% block breadcrumb %}Notes{% endblock %}
+{% block content %}
+<div class="page-header fade-up">
+    <div>
+        <h1 class="page-title">Learning Journal</h1>
+        <p class="page-subtitle">Organize your notes by topic</p>
+    </div>
+    <a href="{% url 'note_create_topic' %}" class="btn btn-primary"><i class="ti ti-plus"></i> New Topic</a>
+</div>
+
+{% if topics %}
+<div class="grid-3 fade-up">
+    {% for topic in topics %}
+    <a href="{% url 'note_detail' topic.id %}" class="card" style="text-decoration:none;transition:all .2s;" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--border-color)'">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px;">
+            <div style="width:40px;height:40px;border-radius:10px;background:rgba(139,92,246,.15);display:flex;align-items:center;justify-content:center;font-size:1.2rem;color:var(--accent);flex-shrink:0;">
+                <i class="ti ti-notebook"></i>
+            </div>
+            <span style="font-size:.72rem;color:var(--text-muted);">{{ topic.updated_at|date:"M d, Y" }}</span>
+        </div>
+        <h3 style="font-weight:600;font-size:.95rem;color:var(--text-main);margin-bottom:6px;">{{ topic.title }}</h3>
+        <div style="font-size:.78rem;color:var(--text-muted);">
+            <i class="ti ti-file-text"></i> {{ topic.entries.count }} entr{{ topic.entries.count|pluralize:"y,ies" }}
+        </div>
+    </a>
+    {% endfor %}
+</div>
+{% else %}
+<div class="card fade-up" style="text-align:center;padding:60px;">
+    <i class="ti ti-notebook" style="font-size:3rem;color:var(--text-muted);display:block;margin-bottom:16px;"></i>
+    <h3 style="font-weight:600;margin-bottom:8px;">No Notes Yet</h3>
+    <p style="color:var(--text-muted);margin-bottom:20px;">Create a topic to start your learning journal.</p>
+    <a href="{% url 'note_create_topic' %}" class="btn btn-primary" style="display:inline-flex;"><i class="ti ti-plus"></i> New Topic</a>
+</div>
+{% endif %}
+{% endblock %}

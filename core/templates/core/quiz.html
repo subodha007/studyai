@@ -1,0 +1,46 @@
+{% extends 'core/base.html' %}
+{% block title %}Take Quiz{% endblock %}
+{% block breadcrumb %}Quizzes › {{ quiz.title|truncatechars:30 }}{% endblock %}
+{% block content %}
+<div class="page-header fade-up">
+    <div>
+        <h1 class="page-title">{{ quiz.title }}</h1>
+        <p class="page-subtitle">{{ quiz.subject.name }} · {{ questions.count }} question{{ questions.count|pluralize }}</p>
+    </div>
+    <a href="{% url 'quiz_list' %}" class="btn btn-outline"><i class="ti ti-arrow-left"></i> Back</a>
+</div>
+
+<form method="post" class="fade-up">
+    {% csrf_token %}
+    {% for q in questions %}
+    <div class="card" style="margin-bottom:20px;">
+        <div style="display:flex;align-items:flex-start;gap:12px;margin-bottom:18px;">
+            <div style="min-width:32px;height:32px;border-radius:8px;background:rgba(59,130,246,.15);display:flex;align-items:center;justify-content:center;font-size:.85rem;font-weight:700;color:var(--primary);flex-shrink:0;">{{ forloop.counter }}</div>
+            <p style="font-size:1rem;font-weight:500;line-height:1.5;padding-top:4px;">{{ q.text }}</p>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px;padding-left:44px;">
+            <label style="display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid var(--border-color);border-radius:10px;cursor:pointer;transition:all .15s;" onmouseover="this.style.borderColor='var(--primary)';this.style.background='rgba(59,130,246,.05)'" onmouseout="this.style.borderColor='var(--border-color)';this.style.background='none'">
+                <input type="radio" name="q_{{ q.id }}" value="A" style="accent-color:var(--primary);"> <span>A. {{ q.option_a }}</span>
+            </label>
+            <label style="display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid var(--border-color);border-radius:10px;cursor:pointer;transition:all .15s;" onmouseover="this.style.borderColor='var(--primary)';this.style.background='rgba(59,130,246,.05)'" onmouseout="this.style.borderColor='var(--border-color)';this.style.background='none'">
+                <input type="radio" name="q_{{ q.id }}" value="B" style="accent-color:var(--primary);"> <span>B. {{ q.option_b }}</span>
+            </label>
+            <label style="display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid var(--border-color);border-radius:10px;cursor:pointer;transition:all .15s;" onmouseover="this.style.borderColor='var(--primary)';this.style.background='rgba(59,130,246,.05)'" onmouseout="this.style.borderColor='var(--border-color)';this.style.background='none'">
+                <input type="radio" name="q_{{ q.id }}" value="C" style="accent-color:var(--primary);"> <span>C. {{ q.option_c }}</span>
+            </label>
+            <label style="display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid var(--border-color);border-radius:10px;cursor:pointer;transition:all .15s;" onmouseover="this.style.borderColor='var(--primary)';this.style.background='rgba(59,130,246,.05)'" onmouseout="this.style.borderColor='var(--border-color)';this.style.background='none'">
+                <input type="radio" name="q_{{ q.id }}" value="D" style="accent-color:var(--primary);"> <span>D. {{ q.option_d }}</span>
+            </label>
+        </div>
+        {% if q.difficulty %}
+        <div style="margin-top:10px;padding-left:44px;">
+            <span class="badge {% if q.difficulty == 'Low' %}badge-success{% elif q.difficulty == 'High' %}badge-accent{% else %}badge-primary{% endif %}">{{ q.difficulty }}</span>
+        </div>
+        {% endif %}
+    </div>
+    {% endfor %}
+    <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:14px;">
+        <i class="ti ti-send"></i> Submit Quiz
+    </button>
+</form>
+{% endblock %}
